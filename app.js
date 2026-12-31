@@ -564,13 +564,20 @@
   }
 
   function drawGlowDot(x, y, radius, alpha, color = "128,220,255") {
+    const glowRadius = Math.max(3.2, radius * 4.1);
+    const gradient = context.createRadialGradient(x, y, 0, x, y, glowRadius);
+    gradient.addColorStop(0, `rgba(255,255,255,${Math.min(1, alpha * 1.18)})`);
+    gradient.addColorStop(.2, `rgba(${color},${alpha})`);
+    gradient.addColorStop(.58, `rgba(125,107,255,${alpha * .52})`);
+    gradient.addColorStop(1, "rgba(80,126,255,0)");
     context.beginPath();
-    context.fillStyle = `rgba(${color},${alpha})`;
-    context.shadowColor = `rgba(93,205,255,${Math.min(1, alpha * 1.25)})`;
-    context.shadowBlur = radius * 7;
-    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fillStyle = gradient;
+    context.arc(x, y, glowRadius, 0, Math.PI * 2);
     context.fill();
-    context.shadowBlur = 0;
+    context.beginPath();
+    context.fillStyle = `rgba(255,255,255,${Math.min(1, alpha * 1.05)})`;
+    context.arc(x, y, Math.max(.45, radius * .58), 0, Math.PI * 2);
+    context.fill();
   }
 
   function tickParticles(now) {
@@ -588,7 +595,16 @@
       const point = bezier(particle.start, particle.control, particle.end, progress);
       const shimmer = .68 + .32 * Math.sin(now * .006 + index);
       const alpha = Math.sin(Math.PI * progress) * particle.alpha * shimmer;
+      if (particle.previous && progress > .012) {
+        context.beginPath();
+        context.moveTo(particle.previous.x, particle.previous.y);
+        context.lineTo(point.x, point.y);
+        context.strokeStyle = `rgba(147,128,255,${Math.min(.34, alpha * .44)})`;
+        context.lineWidth = Math.max(.45, particle.size * .38);
+        context.stroke();
+      }
       drawGlowDot(point.x, point.y, particle.size, alpha);
+      particle.previous = point;
       if (progress > .92) {
         drawGlowDot(particle.end.x, particle.end.y, particle.size * .45, alpha * .48);
       }
@@ -652,7 +668,11 @@
         maxLife: 112,
         size: randomBetween(.9, 2.7),
         alpha: randomBetween(.56, 1),
-        color: index % 4 === 0 ? "205,241,255" : "105,210,255",
+        color: index % 5 === 0
+          ? "214,231,255"
+          : index % 3 === 0
+            ? "178,151,255"
+            : "105,210,255",
       });
     }
     for (let index = 0; index < 16; index += 1) {

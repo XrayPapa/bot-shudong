@@ -3,25 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#02050a">
+  <meta name="theme-color" content="#050711">
+  <meta name="color-scheme" content="dark">
   <title>树洞 · 点亮一簇萤火</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20270101-bypass">
+  <link rel="stylesheet" href="styles.css?v=20270101-refined">
 </head>
 <body class="is-loading">
-  <div class="grain" aria-hidden="true"></div>
+  <div class="ambient" aria-hidden="true">
+    <i class="ambient-glow glow-a"></i>
+    <i class="ambient-glow glow-b"></i>
+    <i class="ambient-glow glow-c"></i>
+  </div>
+  <div class="star-dust" aria-hidden="true"></div>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
   <section class="screen loading-screen" id="loadingScreen">
-    <div class="loading-mark" aria-hidden="true">
-      <span></span><i></i><b>✪</b>
+    <div class="loading-emblem" aria-hidden="true">
+      <span class="loading-ring ring-a"></span>
+      <span class="loading-ring ring-b"></span>
+      <span class="loading-core">✪</span>
     </div>
     <p>正在辨认树洞深处的微光</p>
   </section>
 
   <section class="screen gate-screen" id="gateScreen" hidden>
-    <div class="gate-dark" aria-hidden="true"></div>
-    <div class="gate-emblem" aria-hidden="true">✪</div>
+    <div class="gate-vignette" aria-hidden="true"></div>
+    <div class="gate-emblem" aria-hidden="true">
+      <span></span><b>✪</b>
+    </div>
     <p class="eyebrow">树洞来信</p>
     <h1 id="gateTitle">微光已经熄灭</h1>
     <p id="gateReason" class="gate-reason"></p>
@@ -32,8 +42,11 @@
   <main class="app" id="app" hidden>
     <header class="topbar">
       <div class="brand">
-        <span>XrayPapaGame</span>
-        <b>树洞 · 萤火留言</b>
+        <span class="brand-glyph" aria-hidden="true">✦</span>
+        <div>
+          <strong>XrayPapaGame</strong>
+          <small>树洞 · 萤火留言</small>
+        </div>
       </div>
       <div class="expiry" id="expiryBox">
         <small>本次授权</small>
@@ -61,73 +74,155 @@
 
     <section class="scene" id="scene">
       <div class="post-token">
-        <small>正在为这条树洞留下萤火</small>
+        <small>正在为这条树洞留下一束光</small>
         <b id="postNoText">SD-</b>
       </div>
 
+      <div class="scene-title">
+        <p>XrayPapaGame · 静谧树洞</p>
+        <h1>点亮一簇<span>萤火</span></h1>
+      </div>
+
       <div class="pat-stage">
-        <div class="pat-halo" id="patHalo" aria-hidden="true"></div>
+        <span class="pat-aura" aria-hidden="true"></span>
+        <svg class="ring-system" viewBox="0 0 420 420" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff"/>
+              <stop offset=".28" stop-color="#c5b9ff"/>
+              <stop offset=".55" stop-color="#7a76e8"/>
+              <stop offset=".8" stop-color="#72d7ff"/>
+              <stop offset="1" stop-color="#f2efff"/>
+            </linearGradient>
+            <radialGradient id="ringAura">
+              <stop offset=".56" stop-color="#7762ff" stop-opacity="0"/>
+              <stop offset=".78" stop-color="#7762ff" stop-opacity=".15"/>
+              <stop offset="1" stop-color="#51c8ff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="210" cy="210" r="202" fill="url(#ringAura)"/>
+          <g class="ring-ticks">
+            <circle cx="210" cy="210" r="181" fill="none" stroke="rgba(210,220,255,.42)" stroke-width="8" stroke-dasharray="1 12" opacity=".48"/>
+          </g>
+          <g class="ring-cw">
+            <circle cx="210" cy="210" r="166" fill="none" stroke="url(#ringGradient)" stroke-width="1.5" stroke-dasharray="4 11 34 11" opacity=".8"/>
+            <circle cx="210" cy="48" r="3.2" fill="#fff"/>
+            <circle cx="361" cy="280" r="2.3" fill="#78ddff"/>
+          </g>
+          <g class="ring-ccw">
+            <circle cx="210" cy="210" r="139" fill="none" stroke="url(#ringGradient)" stroke-width="1" stroke-dasharray="48 16 6 16" opacity=".56"/>
+          </g>
+        </svg>
+
         <div class="pat-core" id="patCore" aria-label="永恒者标识">
-          <svg viewBox="0 0 180 180" role="img" aria-label="永恒者">
+          <svg viewBox="0 0 300 300" role="img" aria-label="永恒者">
             <defs>
-              <radialGradient id="patMetal" cx="35%" cy="28%" r="78%">
-                <stop offset="0" stop-color="#f4f7ff"/>
-                <stop offset=".34" stop-color="#8b94a8"/>
-                <stop offset=".72" stop-color="#222a3a"/>
-                <stop offset="1" stop-color="#0a101a"/>
+              <radialGradient id="silverBase" cx="35%" cy="25%" r="80%">
+                <stop offset="0" stop-color="#fff"/>
+                <stop offset=".15" stop-color="#eef1f5"/>
+                <stop offset=".37" stop-color="#aeb5c0"/>
+                <stop offset=".59" stop-color="#edf0f5"/>
+                <stop offset=".81" stop-color="#7d8591"/>
+                <stop offset="1" stop-color="#cbd0d8"/>
               </radialGradient>
-              <filter id="patBlur" x="-40%" y="-40%" width="180%" height="180%">
-                <feGaussianBlur stdDeviation="7"/>
+              <linearGradient id="silverRim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff"/>
+                <stop offset=".26" stop-color="#aeb5c1"/>
+                <stop offset=".5" stop-color="#fafbfc"/>
+                <stop offset=".76" stop-color="#727a87"/>
+                <stop offset="1" stop-color="#d9dde3"/>
+              </linearGradient>
+              <linearGradient id="blackMetal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#050608"/>
+                <stop offset=".22" stop-color="#191c22"/>
+                <stop offset=".43" stop-color="#050609"/>
+                <stop offset=".65" stop-color="#323741"/>
+                <stop offset=".84" stop-color="#0a0c10"/>
+                <stop offset="1" stop-color="#020304"/>
+              </linearGradient>
+              <linearGradient id="energyRim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#aaa0ff" stop-opacity=".22"/>
+                <stop offset=".34" stop-color="#ad9bff" stop-opacity=".96"/>
+                <stop offset=".65" stop-color="#6bd3ff" stop-opacity=".8"/>
+                <stop offset="1" stop-color="#8e78ff" stop-opacity=".18"/>
+              </linearGradient>
+              <mask id="starCutout" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">
+                <rect width="300" height="300" fill="#000"/>
+                <circle cx="150" cy="150" r="67" fill="#fff"/>
+                <path d="M150 94 L163.7 131.2 L202.8 132.7 L171.3 157.1 L182 195.2 L150 173.2 L118 195.2 L128.7 157.1 L97.2 132.7 L136.3 131.2 Z" fill="#000"/>
+              </mask>
+              <filter id="badgeShadow" x="-50%" y="-50%" width="200%" height="200%">
+                <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#01020b" flood-opacity=".72"/>
+                <feDropShadow dx="0" dy="0" stdDeviation="13" flood-color="#6558ff" flood-opacity=".38"/>
               </filter>
             </defs>
-            <circle cx="90" cy="90" r="75" fill="#58c8ff" opacity=".24" filter="url(#patBlur)"/>
-            <circle cx="90" cy="90" r="70" fill="url(#patMetal)" stroke="#d7e8ff" stroke-opacity=".66" stroke-width="2"/>
-            <circle cx="90" cy="90" r="59" fill="#07101a" stroke="#90dcff" stroke-opacity=".5" stroke-width="1.4"/>
-            <polygon points="90,34 103,71 143,72 111,96 123,135 90,112 57,135 69,96 37,72 77,71"
-                     fill="#d9efff"/>
-            <circle cx="90" cy="90" r="70" fill="none" stroke="#73d4ff" stroke-opacity=".24" stroke-width="8"/>
+            <g filter="url(#badgeShadow)">
+              <circle cx="150" cy="150" r="91" fill="rgba(3,4,10,.74)"/>
+              <circle cx="150" cy="150" r="88" fill="url(#silverBase)" stroke="url(#silverRim)" stroke-width="3"/>
+              <circle cx="150" cy="150" r="87" fill="none" stroke="url(#energyRim)" stroke-width="1.7" opacity=".68"/>
+              <circle cx="150" cy="150" r="81" fill="none" stroke="rgba(28,32,42,.6)" stroke-width="2"/>
+              <circle cx="150" cy="150" r="77" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+              <g mask="url(#starCutout)">
+                <circle cx="150" cy="150" r="67" fill="url(#blackMetal)"/>
+                <circle cx="150" cy="150" r="67" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1"/>
+              </g>
+              <circle cx="150" cy="150" r="87" fill="none" stroke="url(#energyRim)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="62 485" opacity=".88"/>
+            </g>
           </svg>
         </div>
-        <span class="halo-ring ring-one" aria-hidden="true"></span>
-        <span class="halo-ring ring-two" aria-hidden="true"></span>
       </div>
 
       <div class="tree-wrap" aria-hidden="true">
-        <svg class="tree" viewBox="0 0 720 620" preserveAspectRatio="xMidYMax slice">
+        <svg class="tree" viewBox="0 0 720 560" preserveAspectRatio="xMidYMax slice">
           <defs>
-            <linearGradient id="trunk" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#101a25"/>
-              <stop offset=".58" stop-color="#07101a"/>
-              <stop offset="1" stop-color="#020509"/>
+            <linearGradient id="trunkGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#735fff" stop-opacity=".74"/>
+              <stop offset=".45" stop-color="#3d88d9" stop-opacity=".54"/>
+              <stop offset="1" stop-color="#143a59" stop-opacity=".08"/>
+            </linearGradient>
+            <linearGradient id="branchGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#b8a8ff" stop-opacity=".42"/>
+              <stop offset=".52" stop-color="#65cfff" stop-opacity=".26"/>
+              <stop offset="1" stop-color="#3b6fd2" stop-opacity=".08"/>
             </linearGradient>
             <filter id="treeGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="6"/>
+              <feGaussianBlur stdDeviation="5"/>
             </filter>
           </defs>
-          <path class="tree-glow" d="M372 620 C348 510 329 408 347 283 C355 225 334 165 287 108 C338 138 373 180 386 237 C408 166 447 118 494 85 C453 143 432 197 423 256 C447 228 485 209 530 200 C482 235 447 276 433 337 C419 404 447 515 474 620 Z"
-                fill="#2d9dd0" opacity=".12" filter="url(#treeGlow)"/>
-          <path d="M372 620 C348 510 329 408 347 283 C355 225 334 165 287 108 C338 138 373 180 386 237 C408 166 447 118 494 85 C453 143 432 197 423 256 C447 228 485 209 530 200 C482 235 447 276 433 337 C419 404 447 515 474 620 Z"
-                fill="url(#trunk)" stroke="#1c3446" stroke-width="1.5"/>
-          <path d="M388 277 C358 351 363 469 391 620 M424 287 C406 383 414 507 445 620"
-                fill="none" stroke="#27465a" stroke-opacity=".6" stroke-width="3"/>
-          <ellipse cx="374" cy="301" rx="20" ry="36" fill="#010307" stroke="#1c3446" stroke-width="2"/>
-          <ellipse cx="408" cy="364" rx="13" ry="23" fill="#010307"/>
-          <path d="M347 283 C294 231 252 223 212 209 M423 256 C486 261 546 289 610 326 M433 337 C515 347 575 391 660 456"
-                fill="none" stroke="#132838" stroke-linecap="round" stroke-width="10"/>
-          <path d="M312 230 C277 182 232 155 184 141 M469 255 C516 204 565 173 620 157 M471 361 C531 346 589 354 650 382"
-                fill="none" stroke="#0b1a26" stroke-linecap="round" stroke-width="6"/>
-          <g class="branch-nodes" fill="#72d8ff" opacity=".28">
-            <circle cx="184" cy="141" r="3"/><circle cx="212" cy="209" r="2.5"/>
-            <circle cx="494" cy="85" r="3"/><circle cx="610" cy="157" r="2.8"/>
-            <circle cx="660" cy="456" r="2.5"/><circle cx="650" cy="382" r="2.5"/>
+          <path class="tree-glow" d="M360 560 C343 453 337 371 351 274 C360 207 339 143 277 91 C341 126 373 177 389 239 C412 165 459 115 521 74 C459 143 431 205 423 271 C468 237 522 221 583 224 C515 256 467 304 446 372 C428 429 443 501 470 560 Z"
+                fill="#4ca6e6" opacity=".09" filter="url(#treeGlow)"/>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path class="trunk-line" d="M361 560 C346 458 338 372 352 276 C361 211 340 151 286 103 C342 138 374 186 389 240 C415 175 458 127 510 91"
+                  stroke="url(#trunkGradient)" stroke-width="11"/>
+            <path class="trunk-fine" d="M361 560 C346 458 338 372 352 276 C361 211 340 151 286 103 C342 138 374 186 389 240 C415 175 458 127 510 91"
+                  stroke="url(#branchGradient)" stroke-width="2"/>
+            <path d="M389 240 C423 294 431 362 420 448 C414 493 425 532 447 560"
+                  stroke="url(#trunkGradient)" stroke-width="8"/>
+            <path d="M389 240 C423 294 431 362 420 448 C414 493 425 532 447 560"
+                  stroke="url(#branchGradient)" stroke-width="1.5"/>
+            <path d="M351 276 C291 232 233 214 170 202 M389 240 C451 246 523 282 596 325 M420 349 C506 349 573 388 666 458"
+                  stroke="url(#branchGradient)" stroke-width="7"/>
+            <path d="M305 226 C260 168 212 135 153 124 M512 180 C548 128 591 103 641 92 M475 352 C541 323 602 326 669 354 M326 408 C282 382 228 371 172 376"
+                  stroke="url(#branchGradient)" stroke-width="4"/>
+            <path d="M170 202 C134 194 98 203 64 226 M596 325 C631 335 658 354 686 384 M153 124 C125 106 94 96 62 94 M641 92 C665 82 688 76 707 78"
+                  stroke="url(#branchGradient)" stroke-width="2.2"/>
           </g>
+          <g fill="#9fdcff" opacity=".42">
+            <circle cx="170" cy="202" r="2.6"/><circle cx="153" cy="124" r="2.2"/>
+            <circle cx="512" cy="180" r="2.4"/><circle cx="641" cy="92" r="2.5"/>
+            <circle cx="596" cy="325" r="2.2"/><circle cx="669" cy="354" r="2.2"/>
+            <circle cx="666" cy="458" r="2.1"/><circle cx="326" cy="408" r="2.2"/>
+          </g>
+          <path d="M358 560 C352 510 355 473 366 438 C378 475 386 512 393 560 Z" fill="#020712" opacity=".56"/>
+          <ellipse cx="365" cy="309" rx="15" ry="28" fill="#02050a" opacity=".62"/>
+          <ellipse cx="409" cy="374" rx="10" ry="19" fill="#02050a" opacity=".5"/>
         </svg>
-        <span class="branch-point" data-branch="1" style="left:18%;top:23%"></span>
-        <span class="branch-point" data-branch="2" style="left:67%;top:15%"></span>
-        <span class="branch-point" data-branch="3" style="left:43%;top:26%"></span>
-        <span class="branch-point" data-branch="4" style="left:86%;top:62%"></span>
-        <span class="branch-point" data-branch="5" style="left:73%;top:54%"></span>
-        <span class="branch-point" data-branch="6" style="left:31%;top:42%"></span>
+        <span class="branch-point" data-branch="1" style="left:23.6%;top:36%"></span>
+        <span class="branch-point" data-branch="2" style="left:71.1%;top:32%"></span>
+        <span class="branch-point" data-branch="3" style="left:54%;top:24%"></span>
+        <span class="branch-point" data-branch="4" style="left:82.8%;top:58%"></span>
+        <span class="branch-point" data-branch="5" style="left:89%;top:63%"></span>
+        <span class="branch-point" data-branch="6" style="left:45.2%;top:57%"></span>
       </div>
 
       <div class="scene-copy">
@@ -137,14 +232,20 @@
     </section>
 
     <section class="composer" id="composer">
+      <div class="composer-orbit" aria-hidden="true"></div>
       <div class="composer-head">
-        <span>留下你的留言</span>
-        <b><i id="charCount">0</i> / 50</b>
+        <div>
+          <span class="composer-kicker">FIREFLY MESSAGE</span>
+          <b>留下你的留言</b>
+        </div>
+        <div class="char-counter"><i id="charCount">0</i><span>/ 50</span></div>
       </div>
       <div class="message-board" id="messageBoard">
         <textarea id="noteInput" rows="4" maxlength="100"
                   placeholder="写下五十字以内的话……"
                   aria-label="树洞留言，限五十字"></textarea>
+        <span class="board-corner corner-tl" aria-hidden="true"></span>
+        <span class="board-corner corner-br" aria-hidden="true"></span>
         <div class="board-glow" aria-hidden="true"></div>
       </div>
       <p class="disclosure">
@@ -152,19 +253,25 @@
         并可直接获取与你 Telegram 私信的联系入口。
       </p>
       <button class="ignite-button" id="igniteButton" type="button" disabled>
+        <span class="button-sheen" aria-hidden="true"></span>
         <span class="button-spark" aria-hidden="true">✦</span>
         <b id="igniteButtonText">留下萤火</b>
+        <span class="button-arrow" aria-hidden="true">→</span>
       </button>
     </section>
 
     <section class="success-screen" id="successScreen" hidden>
-      <div class="success-glow" aria-hidden="true"></div>
-      <p class="success-kicker">你的光，已经穿过黑暗</p>
+      <div class="success-halo" aria-hidden="true"></div>
+      <p class="success-kicker">YOUR LIGHT HAS CROSSED THE DARK</p>
       <h1>萤火已成功点亮</h1>
       <p>短暂的光，照见了树洞深处。</p>
       <p>迷途之人似乎找到了方向。</p>
-      <div class="success-seal" aria-hidden="true">✪</div>
+      <div class="success-seal" aria-hidden="true">
+        <span>✪</span>
+        <i></i>
+      </div>
       <p class="success-copy">请耐心等待，知心者终会相遇……</p>
+      <span class="success-rule"></span>
       <small id="successCountdown">10 秒后将把留言交回 Bot</small>
     </section>
   </main>
@@ -181,6 +288,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="preview-ribbon" id="previewRibbon" hidden>界面预览 · 不发送数据</div>
 
-  <script src="app.js?v=20270101-bypass"></script>
+  <script src="app.js?v=20270101-refined"></script>
 </body>
 </html>
