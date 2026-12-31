@@ -483,6 +483,7 @@
   let ignitionBurstAt = 0;
   let ignitionBurstPlayed = false;
   let ignitionDone = null;
+  let ignitionMirror = null;
 
   function resizeCanvas() {
     viewportWidth = window.innerWidth;
@@ -628,6 +629,10 @@
         ignitionDone = null;
         ignitionStart = 0;
         gatherParticles.length = 0;
+        if (ignitionMirror) {
+          ignitionMirror.remove();
+          ignitionMirror = null;
+        }
         window.setTimeout(callback, 420);
       }
     }
@@ -693,30 +698,91 @@
   }
 
   function startTextIgnition(done) {
-    const box = els.noteInput.getBoundingClientRect();
+    const content = trimmedContent();
     const targetCenter = centerOf(els.patCore);
-    const count = 54;
+    const mirror = document.createElement("div");
+    mirror.className = "text-mirror";
+    mirror.setAttribute("aria-hidden", "true");
+    const entries = [];
+    Array.from(content).forEach((character) => {
+      const span = document.createElement("span");
+      span.textContent = character;
+      mirror.appendChild(span);
+      entries.push({ character, span });
+    });
+    const oldMirror = els.messageBoard.querySelector(".text-mirror");
+    if (oldMirror) oldMirror.remove();
+    els.messageBoard.appendChild(mirror);
+    ignitionMirror = mirror;
+    els.noteInput.classList.add("is-dissolving");
+
+    // 必须等镜像排版完成后再读取每个字符的真实位置。
+    const visibleEntries = entries.filter(({ character, span }) => {
+      const rect = span.getBoundingClientRect();
+      return character.trim() && rect.width > 0 && rect.height > 0;
+    });
+    const particlePerCharacter = 4;
+    const particleCap = 190;
+    let latestArrival = 0;
     gatherParticles.length = 0;
-    for (let index = 0; index < count; index += 1) {
-      const start = {
-        x: box.left + randomBetween(10, Math.max(12, box.width - 10)),
-        y: box.top + randomBetween(8, Math.max(10, box.height - 8)),
-      };
-      const target = {
-        x: targetCenter.x + randomBetween(-26, 26),
-        y: targetCenter.y + randomBetween(-26, 26),
-      };
-      gatherParticles.push({
-        start,
-        control: makeControl(start, target, randomBetween(25, 95)),
-        end: target,
-        delay: randomBetween(0, 220),
-        duration: randomBetween(780, 1250),
-        size: randomBetween(.8, 2.2),
-      });
+    let emitted = 0;
+    const fadeWindow = Math.min(680, Math.max(260, visibleEntries.length * 14));
+    visibleEntries.forEach(({ span }, characterIndex) => {
+      const rect = span.getBoundingClientRect();
+      const fadeDelay = Math.round(
+        (characterIndex / Math.max(1, visibleEntries.length - 1)) * fadeWindow
+        + randomBetween(0, 75)
+      );
+      window.setTimeout(() => span.classList.add("is-out"), fadeDelay);
+      for (let sub = 0; sub < particlePerCharacter; sub += 1) {
+        if (emitted >= particleCap) break;
+        emitted += 1;
+        const start = {
+          x: rect.left + randomBetween(1, Math.max(2, rect.width - 1)),
+          y: rect.top + randomBetween(1, Math.max(2, rect.height - 1)),
+        };
+        const target = {
+          x: targetCenter.x + randomBetween(-29, 29),
+          y: targetCenter.y + randomBetween(-29, 29),
+        };
+        const particle = {
+          start,
+          control: makeControl(start, target, randomBetween(22, 92)),
+          end: target,
+          delay: fadeDelay + randomBetween(0, 150),
+          duration: randomBetween(780, 1260),
+          size: randomBetween(.72, 2.15),
+        };
+        latestArrival = Math.max(
+          latestArrival, particle.delay + particle.duration
+        );
+        gatherParticles.push(particle);
+      }
+    });
+    if (!gatherParticles.length) {
+      const rect = els.noteInput.getBoundingClientRect();
+      for (let index = 0; index < 12; index += 1) {
+        const start = {
+          x: rect.left + randomBetween(8, rect.width - 8),
+          y: rect.top + randomBetween(8, rect.height - 8),
+        };
+        const target = {
+          x: targetCenter.x + randomBetween(-26, 26),
+          y: targetCenter.y + randomBetween(-26, 26),
+        };
+        gatherParticles.push({
+          start,
+          control: makeControl(start, target, randomBetween(25, 90)),
+          end: target,
+          delay: randomBetween(0, 180),
+          duration: randomBetween(780, 1200),
+          size: randomBetween(.8, 2),
+        });
+        latestArrival = Math.max(latestArrival, 1380);
+      }
     }
     ignitionStart = performance.now();
-    ignitionBurstAt = ignitionStart + 1480;
+    ignitionBurstAt = ignitionStart + Math.max(1480, latestArrival + 90);
     ignitionBurstPlayed = false;
     ignitionDone = done;
   }

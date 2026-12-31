@@ -6,8 +6,11 @@
   <meta name="theme-color" content="#050711">
   <meta name="color-scheme" content="dark">
   <title>树洞 · 点亮一簇萤火</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20270101-refined">
+  <link rel="stylesheet" href="styles.css?v=20270101-orchid">
 </head>
 <body class="is-loading">
   <div class="ambient" aria-hidden="true">
@@ -22,15 +25,15 @@
     <div class="loading-emblem" aria-hidden="true">
       <span class="loading-ring ring-a"></span>
       <span class="loading-ring ring-b"></span>
-      <span class="loading-core">✪</span>
+      <span class="loading-core">✦</span>
     </div>
-    <p>正在辨认树洞深处的微光</p>
+    <p>正在听清树洞深处的回声</p>
   </section>
 
   <section class="screen gate-screen" id="gateScreen" hidden>
     <div class="gate-vignette" aria-hidden="true"></div>
     <div class="gate-emblem" aria-hidden="true">
-      <span></span><b>✪</b>
+      <span></span><b>✦</b>
     </div>
     <p class="eyebrow">树洞来信</p>
     <h1 id="gateTitle">微光已经熄灭</h1>
@@ -40,194 +43,292 @@
   </section>
 
   <main class="app" id="app" hidden>
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-glyph" aria-hidden="true">✦</span>
-        <div>
-          <strong>XrayPapaGame</strong>
-          <small>树洞 · 萤火留言</small>
+    <section class="hub-card" aria-label="树洞留言信息">
+      <header class="hub-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <i></i><b>✦</b>
+          </span>
+          <div>
+            <strong>XrayPapaGame</strong>
+            <small>静谧树洞 · 萤火来信</small>
+          </div>
+        </div>
+        <div class="expiry" id="expiryBox">
+          <small>本次授权</small>
+          <b id="expiryText">30:00</b>
+        </div>
+      </header>
+
+      <div class="identity" id="identityBar">
+        <div class="identity-main">
+          <span id="xpidText">XP-未同步</span>
+          <span class="pat-inline" id="identityPat" hidden>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="16" r="15" fill="currentColor"/>
+              <polygon points="16,5 19,12.5 27,13 20.7,18.2 22.7,26 16,21.7 9.3,26 11.3,18.2 5,13 13,12.5" fill="#07101a"/>
+            </svg>
+          </span>
+          <i>·</i>
+          <strong id="nicknameText">Telegram 玩家</strong>
+        </div>
+        <div class="identity-side">
+          <span id="levelText">LV --</span>
+          <b id="patLabel">普通玩家</b>
         </div>
       </div>
-      <div class="expiry" id="expiryBox">
-        <small>本次授权</small>
-        <b id="expiryText">30:00</b>
-      </div>
-    </header>
 
-    <section class="identity" aria-label="留言者身份">
-      <div class="identity-main">
-        <span id="xpidText">XP-未同步</span>
-        <span class="pat-inline" id="identityPat" hidden>
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="16" r="15" fill="currentColor"/>
-            <polygon points="16,5 19,12.5 27,13 20.7,18.2 22.7,26 16,21.7 9.3,26 11.3,18.2 5,13 13,12.5" fill="#07101a"/>
-          </svg>
-        </span>
-        <i>·</i>
-        <strong id="nicknameText">Telegram 玩家</strong>
+      <div class="case-line">
+        <span class="case-tag">正在回复</span>
+        <b id="postNoText">SD-</b>
+        <i></i>
+        <span>树洞发布者正在等待同频的人</span>
       </div>
-      <div class="identity-side">
-        <span id="levelText">LV --</span>
-        <b id="patLabel">普通玩家</b>
+
+      <div class="hub-title">
+        <p>夜风穿过兰草，微光落进沉默的树洞</p>
+        <h1>点亮一簇<span>萤火</span></h1>
       </div>
+      <p class="hub-story">
+        树洞漆黑一片，看不见前路。留下一束光，
+        让等待回音的人知道，黑暗里有人正在走近。
+      </p>
     </section>
 
     <section class="scene" id="scene">
-      <div class="post-token">
-        <small>正在为这条树洞留下一束光</small>
-        <b id="postNoText">SD-</b>
-      </div>
-
-      <div class="scene-title">
-        <p>XrayPapaGame · 静谧树洞</p>
-        <h1>点亮一簇<span>萤火</span></h1>
-      </div>
-
       <div class="pat-stage">
         <span class="pat-aura" aria-hidden="true"></span>
         <svg class="ring-system" viewBox="0 0 420 420" aria-hidden="true">
           <defs>
             <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="#fff"/>
-              <stop offset=".28" stop-color="#c5b9ff"/>
-              <stop offset=".55" stop-color="#7a76e8"/>
-              <stop offset=".8" stop-color="#72d7ff"/>
-              <stop offset="1" stop-color="#f2efff"/>
+              <stop offset=".29" stop-color="#d2c8ff"/>
+              <stop offset=".56" stop-color="#7e7be9"/>
+              <stop offset=".8" stop-color="#75d7ff"/>
+              <stop offset="1" stop-color="#f4f1ff"/>
             </linearGradient>
             <radialGradient id="ringAura">
-              <stop offset=".56" stop-color="#7762ff" stop-opacity="0"/>
-              <stop offset=".78" stop-color="#7762ff" stop-opacity=".15"/>
-              <stop offset="1" stop-color="#51c8ff" stop-opacity="0"/>
+              <stop offset=".55" stop-color="#7661ff" stop-opacity="0"/>
+              <stop offset=".78" stop-color="#7661ff" stop-opacity=".15"/>
+              <stop offset="1" stop-color="#50c7ff" stop-opacity="0"/>
             </radialGradient>
           </defs>
           <circle cx="210" cy="210" r="202" fill="url(#ringAura)"/>
           <g class="ring-ticks">
-            <circle cx="210" cy="210" r="181" fill="none" stroke="rgba(210,220,255,.42)" stroke-width="8" stroke-dasharray="1 12" opacity=".48"/>
+            <circle cx="210" cy="210" r="181" fill="none" stroke="rgba(214,224,255,.4)" stroke-width="8" stroke-dasharray="1 12" opacity=".5"/>
           </g>
           <g class="ring-cw">
-            <circle cx="210" cy="210" r="166" fill="none" stroke="url(#ringGradient)" stroke-width="1.5" stroke-dasharray="4 11 34 11" opacity=".8"/>
+            <circle cx="210" cy="210" r="166" fill="none" stroke="url(#ringGradient)" stroke-width="1.5" stroke-dasharray="4 11 35 11" opacity=".8"/>
             <circle cx="210" cy="48" r="3.2" fill="#fff"/>
-            <circle cx="361" cy="280" r="2.3" fill="#78ddff"/>
+            <circle cx="361" cy="280" r="2.3" fill="#7cdcff"/>
           </g>
           <g class="ring-ccw">
             <circle cx="210" cy="210" r="139" fill="none" stroke="url(#ringGradient)" stroke-width="1" stroke-dasharray="48 16 6 16" opacity=".56"/>
           </g>
         </svg>
 
-        <div class="pat-core" id="patCore" aria-label="永恒者标识">
-          <svg viewBox="0 0 300 300" role="img" aria-label="永恒者">
+        <div class="pat-core" id="patCore" aria-label="木纹叶环永恒者徽章">
+          <svg viewBox="0 0 320 320" role="img" aria-label="木纹、叶环与透光五角星徽章">
             <defs>
-              <radialGradient id="silverBase" cx="35%" cy="25%" r="80%">
-                <stop offset="0" stop-color="#fff"/>
-                <stop offset=".15" stop-color="#eef1f5"/>
-                <stop offset=".37" stop-color="#aeb5c0"/>
-                <stop offset=".59" stop-color="#edf0f5"/>
-                <stop offset=".81" stop-color="#7d8591"/>
-                <stop offset="1" stop-color="#cbd0d8"/>
+              <radialGradient id="woodBase" cx="34%" cy="25%" r="82%">
+                <stop offset="0" stop-color="#b39a84"/>
+                <stop offset=".24" stop-color="#806a58"/>
+                <stop offset=".53" stop-color="#59463c"/>
+                <stop offset=".78" stop-color="#392f2d"/>
+                <stop offset="1" stop-color="#211d21"/>
               </radialGradient>
-              <linearGradient id="silverRim" x1="0" y1="0" x2="1" y2="1">
+              <radialGradient id="lightCore" cx="48%" cy="44%" r="64%">
                 <stop offset="0" stop-color="#fff"/>
-                <stop offset=".26" stop-color="#aeb5c1"/>
-                <stop offset=".5" stop-color="#fafbfc"/>
-                <stop offset=".76" stop-color="#727a87"/>
-                <stop offset="1" stop-color="#d9dde3"/>
+                <stop offset=".32" stop-color="#d8eaff"/>
+                <stop offset=".72" stop-color="#7dd8ff"/>
+                <stop offset="1" stop-color="#6c67d8"/>
+              </radialGradient>
+              <linearGradient id="leafDark" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#254b55"/>
+                <stop offset=".5" stop-color="#102d37"/>
+                <stop offset="1" stop-color="#07171f"/>
               </linearGradient>
-              <linearGradient id="blackMetal" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#050608"/>
-                <stop offset=".22" stop-color="#191c22"/>
-                <stop offset=".43" stop-color="#050609"/>
-                <stop offset=".65" stop-color="#323741"/>
-                <stop offset=".84" stop-color="#0a0c10"/>
-                <stop offset="1" stop-color="#020304"/>
+              <linearGradient id="leafLight" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#4b7b7c"/>
+                <stop offset=".55" stop-color="#234e58"/>
+                <stop offset="1" stop-color="#102a34"/>
+              </linearGradient>
+              <linearGradient id="woodRim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#e1d9d2"/>
+                <stop offset=".28" stop-color="#a9927e"/>
+                <stop offset=".54" stop-color="#5c4940"/>
+                <stop offset=".8" stop-color="#aa9587"/>
+                <stop offset="1" stop-color="#3a3031"/>
               </linearGradient>
               <linearGradient id="energyRim" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#aaa0ff" stop-opacity=".22"/>
-                <stop offset=".34" stop-color="#ad9bff" stop-opacity=".96"/>
-                <stop offset=".65" stop-color="#6bd3ff" stop-opacity=".8"/>
-                <stop offset="1" stop-color="#8e78ff" stop-opacity=".18"/>
+                <stop offset="0" stop-color="#b2a8ff" stop-opacity=".26"/>
+                <stop offset=".36" stop-color="#b9acff" stop-opacity=".98"/>
+                <stop offset=".7" stop-color="#6fd3ff" stop-opacity=".88"/>
+                <stop offset="1" stop-color="#8d79ff" stop-opacity=".22"/>
               </linearGradient>
-              <mask id="starCutout" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">
-                <rect width="300" height="300" fill="#000"/>
-                <circle cx="150" cy="150" r="67" fill="#fff"/>
-                <path d="M150 94 L163.7 131.2 L202.8 132.7 L171.3 157.1 L182 195.2 L150 173.2 L118 195.2 L128.7 157.1 L97.2 132.7 L136.3 131.2 Z" fill="#000"/>
+              <pattern id="woodGrain" width="76" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+                <path d="M0 4 C18 0 44 10 76 4 M0 12 C23 7 51 17 76 11" fill="none" stroke="rgba(255,244,230,.18)" stroke-width="1.2"/>
+                <path d="M0 8 C24 4 49 14 76 7" fill="none" stroke="rgba(35,23,20,.24)" stroke-width="1"/>
+              </pattern>
+              <mask id="starWindow" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320">
+                <rect width="320" height="320" fill="#000"/>
+                <circle cx="160" cy="160" r="72" fill="#fff"/>
+                <path d="M160 100 L175 143 L220 144 L184 171 L196.5 215 L160 190 L123.5 215 L136 171 L100 144 L145 143 Z" fill="#000"/>
               </mask>
               <filter id="badgeShadow" x="-50%" y="-50%" width="200%" height="200%">
-                <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#01020b" flood-opacity=".72"/>
-                <feDropShadow dx="0" dy="0" stdDeviation="13" flood-color="#6558ff" flood-opacity=".38"/>
+                <feDropShadow dx="0" dy="13" stdDeviation="12" flood-color="#01020b" flood-opacity=".68"/>
+                <feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#6e62ff" flood-opacity=".34"/>
+              </filter>
+              <filter id="leafShadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#02070b" flood-opacity=".6"/>
               </filter>
             </defs>
+
             <g filter="url(#badgeShadow)">
-              <circle cx="150" cy="150" r="91" fill="rgba(3,4,10,.74)"/>
-              <circle cx="150" cy="150" r="88" fill="url(#silverBase)" stroke="url(#silverRim)" stroke-width="3"/>
-              <circle cx="150" cy="150" r="87" fill="none" stroke="url(#energyRim)" stroke-width="1.7" opacity=".68"/>
-              <circle cx="150" cy="150" r="81" fill="none" stroke="rgba(28,32,42,.6)" stroke-width="2"/>
-              <circle cx="150" cy="150" r="77" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
-              <g mask="url(#starCutout)">
-                <circle cx="150" cy="150" r="67" fill="url(#blackMetal)"/>
-                <circle cx="150" cy="150" r="67" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1"/>
+              <circle cx="160" cy="160" r="105" fill="rgba(3,4,10,.75)"/>
+              <circle cx="160" cy="160" r="101" fill="url(#woodRim)"/>
+              <circle cx="160" cy="160" r="98" fill="url(#woodBase)"/>
+              <circle cx="160" cy="160" r="98" fill="url(#woodGrain)" opacity=".9"/>
+              <circle cx="160" cy="160" r="97" fill="none" stroke="url(#energyRim)" stroke-width="2" opacity=".7"/>
+              <circle cx="160" cy="160" r="88" fill="none" stroke="rgba(255,246,234,.28)" stroke-width="1.2"/>
+              <circle cx="160" cy="160" r="82" fill="url(#lightCore)" opacity=".92"/>
+              <circle cx="160" cy="160" r="78" fill="url(#leafDark)" mask="url(#starWindow)"/>
+              <g filter="url(#leafShadow)" opacity=".98">
+                <g transform="translate(160 160)">
+                  <g id="leafWreath">
+                    <path d="M0-74 C-15-72-22-60-17-47 C-3-50 7-60 0-74Z" fill="url(#leafLight)"/>
+                    <path d="M7-71 C22-67 27-54 21-42 C8-48 2-58 7-71Z" fill="url(#leafDark)"/>
+                    <path d="M22-64 C37-56 39-43 29-33 C19-41 15-53 22-64Z" fill="url(#leafLight)"/>
+                    <path d="M37-51 C50-40 48-27 36-19 C29-30 28-42 37-51Z" fill="url(#leafDark)"/>
+                    <path d="M49-33 C58-19 52-7 38-2 C35-14 38-26 49-33Z" fill="url(#leafLight)"/>
+                    <path d="M56-12 C61 3 51 14 36 15 C37 2 44-9 56-12Z" fill="url(#leafDark)"/>
+                    <path d="M59 10 C59 26 46 34 32 30 C37 18 46 10 59 10Z" fill="url(#leafLight)"/>
+                    <path d="M55 32 C50 47 35 51 23 43 C32 34 43 29 55 32Z" fill="url(#leafDark)"/>
+                    <path d="M45 51 C35 64 20 63 12 51 C23 46 35 45 45 51Z" fill="url(#leafLight)"/>
+                    <path d="M29 67 C16 75 2 69-2 56 C11 54 22 58 29 67Z" fill="url(#leafDark)"/>
+                    <path d="M8 75 C-7 79-18 69-19 56 C-5 58 5 64 8 75Z" fill="url(#leafLight)"/>
+                    <path d="M-14 76 C-30 74-37 62-31 49 C-21 57-15 66-14 76Z" fill="url(#leafDark)"/>
+                    <path d="M-35 69 C-50 62-53 48-43 39 C-34 48-31 59-35 69Z" fill="url(#leafLight)"/>
+                    <path d="M-52 56 C-65 46-64 32-51 25 C-45 36-45 47-52 56Z" fill="url(#leafDark)"/>
+                    <path d="M-65 37 C-75 24-68 11-54 8 C-51 20-56 31-65 37Z" fill="url(#leafLight)"/>
+                    <path d="M-72 15 C-77 0-66-12-51-11 C-51 2-59 12-72 15Z" fill="url(#leafDark)"/>
+                    <path d="M-73-7 C-73-23-60-32-46-28 C-50-16-60-8-73-7Z" fill="url(#leafLight)"/>
+                    <path d="M-68-29 C-63-44-48-48-36-40 C-45-31-56-26-68-29Z" fill="url(#leafDark)"/>
+                    <path d="M-57-49 C-47-62-32-61-24-49 C-36-44-47-44-57-49Z" fill="url(#leafLight)"/>
+                    <path d="M-41-65 C-28-74-13-68-9-55 C-22-52-33-56-41-65Z" fill="url(#leafDark)"/>
+                    <path d="M-21-75 C-7-79 5-69 5-56 C-8-58-18-65-21-75Z" fill="url(#leafLight)"/>
+                  </g>
+                  <circle r="78" fill="none" stroke="rgba(170,230,255,.22)" stroke-width="2"/>
+                </g>
               </g>
-              <circle cx="150" cy="150" r="87" fill="none" stroke="url(#energyRim)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="62 485" opacity=".88"/>
+              <path d="M160 100 L175 143 L220 144 L184 171 L196.5 215 L160 190 L123.5 215 L136 171 L100 144 L145 143 Z"
+                    fill="none" stroke="rgba(236,248,255,.86)" stroke-width="2.2" stroke-linejoin="round"/>
+              <circle cx="160" cy="160" r="99" fill="none" stroke="url(#energyRim)" stroke-width="3" stroke-linecap="round" stroke-dasharray="78 544" opacity=".9"/>
             </g>
           </svg>
         </div>
       </div>
 
-      <div class="tree-wrap" aria-hidden="true">
-        <svg class="tree" viewBox="0 0 720 560" preserveAspectRatio="xMidYMax slice">
+      <div class="orchid-field" aria-hidden="true">
+        <svg class="orchid orchid-1" viewBox="0 0 180 240">
           <defs>
-            <linearGradient id="trunkGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#735fff" stop-opacity=".74"/>
-              <stop offset=".45" stop-color="#3d88d9" stop-opacity=".54"/>
-              <stop offset="1" stop-color="#143a59" stop-opacity=".08"/>
+            <linearGradient id="orchidLeaf1" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#152b4c"/><stop offset=".52" stop-color="#35549b"/><stop offset="1" stop-color="#77bdf1"/>
             </linearGradient>
-            <linearGradient id="branchGradient" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#b8a8ff" stop-opacity=".42"/>
-              <stop offset=".52" stop-color="#65cfff" stop-opacity=".26"/>
-              <stop offset="1" stop-color="#3b6fd2" stop-opacity=".08"/>
+            <linearGradient id="orchidStem" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#214650"/><stop offset="1" stop-color="#7fc9b8"/>
             </linearGradient>
-            <filter id="treeGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="5"/>
-            </filter>
           </defs>
-          <path class="tree-glow" d="M360 560 C343 453 337 371 351 274 C360 207 339 143 277 91 C341 126 373 177 389 239 C412 165 459 115 521 74 C459 143 431 205 423 271 C468 237 522 221 583 224 C515 256 467 304 446 372 C428 429 443 501 470 560 Z"
-                fill="#4ca6e6" opacity=".09" filter="url(#treeGlow)"/>
-          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <path class="trunk-line" d="M361 560 C346 458 338 372 352 276 C361 211 340 151 286 103 C342 138 374 186 389 240 C415 175 458 127 510 91"
-                  stroke="url(#trunkGradient)" stroke-width="11"/>
-            <path class="trunk-fine" d="M361 560 C346 458 338 372 352 276 C361 211 340 151 286 103 C342 138 374 186 389 240 C415 175 458 127 510 91"
-                  stroke="url(#branchGradient)" stroke-width="2"/>
-            <path d="M389 240 C423 294 431 362 420 448 C414 493 425 532 447 560"
-                  stroke="url(#trunkGradient)" stroke-width="8"/>
-            <path d="M389 240 C423 294 431 362 420 448 C414 493 425 532 447 560"
-                  stroke="url(#branchGradient)" stroke-width="1.5"/>
-            <path d="M351 276 C291 232 233 214 170 202 M389 240 C451 246 523 282 596 325 M420 349 C506 349 573 388 666 458"
-                  stroke="url(#branchGradient)" stroke-width="7"/>
-            <path d="M305 226 C260 168 212 135 153 124 M512 180 C548 128 591 103 641 92 M475 352 C541 323 602 326 669 354 M326 408 C282 382 228 371 172 376"
-                  stroke="url(#branchGradient)" stroke-width="4"/>
-            <path d="M170 202 C134 194 98 203 64 226 M596 325 C631 335 658 354 686 384 M153 124 C125 106 94 96 62 94 M641 92 C665 82 688 76 707 78"
-                  stroke="url(#branchGradient)" stroke-width="2.2"/>
+          <g fill="none" stroke="url(#orchidLeaf1)" stroke-linecap="round">
+            <path d="M86 235 C43 196 25 139 35 73 C51 118 67 157 91 190" stroke-width="7" fill="rgba(39,67,126,.22)"/>
+            <path d="M91 235 C72 176 60 113 82 45 C90 103 98 155 105 201" stroke-width="5" fill="rgba(49,82,143,.17)"/>
+            <path d="M97 235 C126 182 142 132 139 86 C121 128 104 167 91 205" stroke-width="6" fill="rgba(48,84,142,.18)"/>
+            <path d="M83 210 C94 160 112 108 133 66" stroke="url(#orchidStem)" stroke-width="2.2"/>
           </g>
-          <g fill="#9fdcff" opacity=".42">
-            <circle cx="170" cy="202" r="2.6"/><circle cx="153" cy="124" r="2.2"/>
-            <circle cx="512" cy="180" r="2.4"/><circle cx="641" cy="92" r="2.5"/>
-            <circle cx="596" cy="325" r="2.2"/><circle cx="669" cy="354" r="2.2"/>
-            <circle cx="666" cy="458" r="2.1"/><circle cx="326" cy="408" r="2.2"/>
+          <g class="orchid-bloom">
+            <path d="M133 66 C114 55 113 42 125 39 C135 45 139 54 133 66Z" fill="#b6b3ff"/>
+            <path d="M133 66 C146 50 158 51 158 63 C151 72 143 73 133 66Z" fill="#a5c9ff"/>
+            <path d="M133 66 C151 76 150 89 138 92 C130 85 128 76 133 66Z" fill="#8f8cff"/>
+            <path d="M133 66 C122 83 109 84 105 73 C113 65 122 63 133 66Z" fill="#82cfff"/>
+            <path d="M133 66 C118 68 109 60 114 51 C124 51 130 57 133 66Z" fill="#d6ceff"/>
+            <circle cx="133" cy="66" r="5.5" fill="#eef4ff"/>
+            <path d="M133 66 C127 75 130 84 136 85 C143 78 141 71 133 66Z" fill="#efd8ff"/>
           </g>
-          <path d="M358 560 C352 510 355 473 366 438 C378 475 386 512 393 560 Z" fill="#020712" opacity=".56"/>
-          <ellipse cx="365" cy="309" rx="15" ry="28" fill="#02050a" opacity=".62"/>
-          <ellipse cx="409" cy="374" rx="10" ry="19" fill="#02050a" opacity=".5"/>
         </svg>
-        <span class="branch-point" data-branch="1" style="left:23.6%;top:36%"></span>
-        <span class="branch-point" data-branch="2" style="left:71.1%;top:32%"></span>
-        <span class="branch-point" data-branch="3" style="left:54%;top:24%"></span>
-        <span class="branch-point" data-branch="4" style="left:82.8%;top:58%"></span>
-        <span class="branch-point" data-branch="5" style="left:89%;top:63%"></span>
-        <span class="branch-point" data-branch="6" style="left:45.2%;top:57%"></span>
-      </div>
-
-      <div class="scene-copy">
-        <p>树洞漆黑一片，看不见前路。</p>
-        <p>留下一束萤火，为等待回音的发布者照亮方向。</p>
+        <svg class="orchid orchid-2" viewBox="0 0 180 240">
+          <g fill="none" stroke="url(#orchidLeaf1)" stroke-linecap="round">
+            <path d="M80 235 C38 202 23 146 33 93 C50 134 65 171 91 207" stroke-width="6" fill="rgba(48,77,138,.18)"/>
+            <path d="M88 235 C78 168 83 101 108 43 C109 106 105 169 104 218" stroke-width="5" fill="rgba(58,89,148,.16)"/>
+            <path d="M96 235 C126 188 146 139 151 93 C127 131 108 173 91 211" stroke-width="7" fill="rgba(51,86,145,.18)"/>
+            <path d="M94 209 C107 157 117 105 108 43" stroke="url(#orchidStem)" stroke-width="2"/>
+          </g>
+          <g class="orchid-bloom">
+            <path d="M108 43 C91 34 91 21 103 18 C112 24 115 32 108 43Z" fill="#d2ccff"/>
+            <path d="M108 43 C123 30 134 34 133 45 C126 53 117 52 108 43Z" fill="#9bbdff"/>
+            <path d="M108 43 C125 51 124 64 113 67 C105 61 103 52 108 43Z" fill="#8e8df1"/>
+            <path d="M108 43 C99 59 86 62 81 51 C89 44 98 42 108 43Z" fill="#7ed2ff"/>
+            <path d="M108 43 C94 44 87 36 93 28 C101 29 107 35 108 43Z" fill="#b4a8ff"/>
+            <circle cx="108" cy="43" r="4.5" fill="#f5f4ff"/>
+          </g>
+        </svg>
+        <svg class="orchid orchid-3" viewBox="0 0 180 240">
+          <g fill="none" stroke="url(#orchidLeaf1)" stroke-linecap="round">
+            <path d="M87 235 C43 195 29 133 49 74 C58 124 69 171 94 210" stroke-width="6" fill="rgba(50,74,137,.18)"/>
+            <path d="M91 235 C84 174 88 110 117 61 C115 121 108 180 104 220" stroke-width="5" fill="rgba(55,91,148,.16)"/>
+            <path d="M98 235 C127 190 143 142 145 104 C123 139 107 179 91 214" stroke-width="7" fill="rgba(59,92,151,.18)"/>
+            <path d="M96 213 C104 165 112 109 117 61" stroke="url(#orchidStem)" stroke-width="2"/>
+          </g>
+          <g class="orchid-bloom">
+            <path d="M117 61 C100 51 101 38 113 36 C121 43 124 51 117 61Z" fill="#c9c3ff"/>
+            <path d="M117 61 C132 47 144 51 143 63 C136 70 126 69 117 61Z" fill="#99c6ff"/>
+            <path d="M117 61 C133 70 132 83 121 86 C113 79 111 70 117 61Z" fill="#8589ed"/>
+            <path d="M117 61 C108 78 95 80 90 69 C98 62 108 60 117 61Z" fill="#7dd1ff"/>
+            <path d="M117 61 C103 62 96 54 102 46 C110 47 116 53 117 61Z" fill="#b7abff"/>
+            <circle cx="117" cy="61" r="4.5" fill="#f8f6ff"/>
+          </g>
+        </svg>
+        <svg class="orchid orchid-4" viewBox="0 0 180 240">
+          <g fill="none" stroke="url(#orchidLeaf1)" stroke-linecap="round">
+            <path d="M83 235 C45 198 30 143 42 88 C54 130 67 174 91 211" stroke-width="6" fill="rgba(47,74,136,.19)"/>
+            <path d="M90 235 C80 171 88 111 112 59 C111 117 105 174 103 219" stroke-width="5" fill="rgba(59,89,150,.15)"/>
+            <path d="M97 235 C125 191 143 148 146 110 C124 144 106 181 91 214" stroke-width="7" fill="rgba(51,86,143,.18)"/>
+            <path d="M95 212 C104 166 108 110 112 59" stroke="url(#orchidStem)" stroke-width="2"/>
+          </g>
+          <g class="orchid-bloom">
+            <path d="M112 59 C96 50 96 37 108 34 C116 41 119 49 112 59Z" fill="#d0c9ff"/>
+            <path d="M112 59 C127 45 139 49 138 61 C131 68 121 67 112 59Z" fill="#95c2ff"/>
+            <path d="M112 59 C129 67 128 80 117 83 C109 77 107 68 112 59Z" fill="#8388ec"/>
+            <path d="M112 59 C103 75 90 78 85 67 C93 60 103 58 112 59Z" fill="#7ad0ff"/>
+            <path d="M112 59 C98 60 91 52 97 44 C105 45 111 51 112 59Z" fill="#b3a7ff"/>
+            <circle cx="112" cy="59" r="4.5" fill="#f7f5ff"/>
+          </g>
+        </svg>
+        <svg class="orchid orchid-5" viewBox="0 0 180 240">
+          <g fill="none" stroke="url(#orchidLeaf1)" stroke-linecap="round">
+            <path d="M82 235 C43 198 26 145 37 92 C52 134 68 176 91 211" stroke-width="6" fill="rgba(49,75,140,.17)"/>
+            <path d="M90 235 C80 168 86 105 109 47 C109 108 105 169 103 220" stroke-width="5" fill="rgba(62,90,152,.15)"/>
+            <path d="M98 235 C126 189 143 141 146 99 C124 135 107 177 91 213" stroke-width="7" fill="rgba(46,84,142,.18)"/>
+            <path d="M95 212 C104 164 108 104 109 47" stroke="url(#orchidStem)" stroke-width="2"/>
+          </g>
+          <g class="orchid-bloom">
+            <path d="M109 47 C92 38 92 25 104 22 C113 29 116 37 109 47Z" fill="#d4ceff"/>
+            <path d="M109 47 C124 34 136 38 135 50 C128 58 118 57 109 47Z" fill="#9ec8ff"/>
+            <path d="M109 47 C126 56 125 69 114 72 C106 65 104 56 109 47Z" fill="#878bed"/>
+            <path d="M109 47 C100 63 87 66 82 55 C90 48 100 46 109 47Z" fill="#7ed3ff"/>
+            <path d="M109 47 C95 48 88 40 94 32 C102 33 108 39 109 47Z" fill="#b9adff"/>
+            <circle cx="109" cy="47" r="4.5" fill="#f8f6ff"/>
+          </g>
+        </svg>
+        <span class="firefly-seed seed-1"></span>
+        <span class="firefly-seed seed-2"></span>
+        <span class="firefly-seed seed-3"></span>
+        <span class="firefly-seed seed-4"></span>
+        <span class="branch-point" data-branch="1" style="left:19%;top:27%"></span>
+        <span class="branch-point" data-branch="2" style="left:67%;top:19%"></span>
+        <span class="branch-point" data-branch="3" style="left:43%;top:38%"></span>
+        <span class="branch-point" data-branch="4" style="left:77%;top:44%"></span>
+        <span class="branch-point" data-branch="5" style="left:87%;top:32%"></span>
+        <span class="branch-point" data-branch="6" style="left:55%;top:52%"></span>
       </div>
     </section>
 
@@ -248,10 +349,6 @@
         <span class="board-corner corner-br" aria-hidden="true"></span>
         <div class="board-glow" aria-hidden="true"></div>
       </div>
-      <p class="disclosure">
-        本次为实名萤火。提交后，发布者将看到你的 XPID、昵称、LV 与 PAT 标识，
-        并可直接获取与你 Telegram 私信的联系入口。
-      </p>
       <button class="ignite-button" id="igniteButton" type="button" disabled>
         <span class="button-sheen" aria-hidden="true"></span>
         <span class="button-spark" aria-hidden="true">✦</span>
@@ -264,13 +361,13 @@
       <div class="success-halo" aria-hidden="true"></div>
       <p class="success-kicker">YOUR LIGHT HAS CROSSED THE DARK</p>
       <h1>萤火已成功点亮</h1>
-      <p>短暂的光，照见了树洞深处。</p>
-      <p>迷途之人似乎找到了方向。</p>
+      <p>微弱的光穿过叶隙，短暂照见了树洞深处。</p>
+      <p>迷途者循着光停住脚步，似乎终于找到了方向。</p>
       <div class="success-seal" aria-hidden="true">
-        <span>✪</span>
+        <span>✦</span>
         <i></i>
       </div>
-      <p class="success-copy">请耐心等待，知心者终会相遇……</p>
+      <p class="success-copy">请耐心等待。真正同频的人，终会循光而来……</p>
       <span class="success-rule"></span>
       <small id="successCountdown">10 秒后将把留言交回 Bot</small>
     </section>
@@ -280,7 +377,7 @@
     <div class="sent-symbol" aria-hidden="true">✦</div>
     <p class="eyebrow">萤火已送出</p>
     <h1>留言已发往 Bot</h1>
-    <p>树洞发布者查看留言后，可以直接向你发起 Telegram 私信。</p>
+    <p>余下的光会替你等待。树洞发布者看到留言后，可以主动向你发起 Telegram 私信。</p>
     <p class="sent-note">若窗口尚未关闭，可以直接点击下方按钮返回 Bot。</p>
     <button class="button button-gate" id="sentCloseBtn" type="button">返回 Bot</button>
   </section>
@@ -288,6 +385,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="preview-ribbon" id="previewRibbon" hidden>界面预览 · 不发送数据</div>
 
-  <script src="app.js?v=20270101-refined"></script>
+  <script src="app.js?v=20270101-orchid"></script>
 </body>
 </html>
