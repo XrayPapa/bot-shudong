@@ -4,7 +4,7 @@
   const PUBLIC_KEY_B64 =
     "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0yASCVhvXc1v9cMQcqQGsMIQG9DYaJGjAFQQ+7XH30E2BpB7Kh9w7JYdn/i3SRKYny3bS8OJ6hvo/uis+GAEBg==";
   const MAX_CHARS = 50;
-  const SUCCESS_HOLD_MS = 10000;
+  const SUCCESS_HOLD_MS = 260;
   const MIN_SUBMIT_SECONDS = 12;
   // 正式模式：必须持有 Bot 签发的 ECDSA 短期票据才能进入。
   const TICKET_BYPASS = false;
@@ -92,6 +92,9 @@
 
   async function verifyTicket(ticket) {
     try {
+      if (!inTelegram) {
+        return { ok: false, reason: "not_telegram" };
+      }
       const [payloadPart, signaturePart] = String(ticket || "").split(".");
       if (!payloadPart || !signaturePart || !window.crypto?.subtle) {
         return { ok: false, reason: "crypto_unavailable" };
@@ -258,6 +261,17 @@
         steps: ["升级 Telegram", "返回 Bot 重新获取树洞留言授权"],
       };
     },
+    not_telegram() {
+      return {
+        title: "请从 Telegram 内打开",
+        reason: "当前页面没有 Telegram Mini App 身份数据，不能把留言交回 Bot。",
+        steps: [
+          "关闭当前页面",
+          "回到与 XrayPapaGame_bot 的私聊",
+          "点击 Bot 键盘上的「🌱 点亮一簇萤火」重新进入",
+        ],
+      };
+    },
     default() {
       return {
         title: "树洞门禁没有打开",
@@ -362,11 +376,7 @@
       const now = Math.floor(Date.now() / 1000);
       const remaining = state.expiresAt - now;
       if (state.successAt) {
-        const left = Math.max(0, Math.ceil((state.successAt + SUCCESS_HOLD_MS - performance.now()) / 1000));
-        els.successCountdown.textContent = `${left} 秒后将把留言交回 Bot`;
-        if (performance.now() >= state.successAt + SUCCESS_HOLD_MS && !state.sent) {
-          finishSending();
-        }
+        els.successCountdown.textContent = "正在把留言交回 Bot，请稍候……";
         return;
       }
       els.expiryText.textContent = formatRemaining(remaining);
@@ -406,7 +416,7 @@
       els.sentGate.querySelectorAll("p")[0].textContent =
         "当前是界面预览模式，没有向 Bot 发送任何数据。";
       els.sentGate.querySelector(".sent-note").textContent =
-        "正式版本会在 10 秒动画后自动交回 Bot 并关闭窗口。";
+        "正式版本会在动画结束后自动交回 Bot，请勿在完成前关闭窗口。";
     }
   }
 
@@ -419,7 +429,7 @@
       return;
     }
     if (!inTelegram || !tg || typeof tg.sendData !== "function") {
-      showSentGate(false);
+      showGate("not_telegram");
       return;
     }
     const content = trimmedContent();
@@ -471,7 +481,8 @@
           els.success.hidden = false;
           requestAnimationFrame(() => els.success.classList.add("is-visible"));
           state.successAt = performance.now();
-          els.successCountdown.textContent = "10 秒后将把留言交回 Bot";
+          els.successCountdown.textContent = "正在把留言交回 Bot，请稍候……";
+          window.setTimeout(finishSending, SUCCESS_HOLD_MS);
         });
       });
     });
@@ -692,7 +703,7 @@
         ignitionBurstPlayed = true;
         playBurst();
       }
-      if (ignitionDone && now >= ignitionBurstAt + 1550) {
+      if (ignitionDone && now >= ignitionBurstAt + 900) {
         const callback = ignitionDone;
         ignitionDone = null;
         ignitionStart = 0;
@@ -701,7 +712,7 @@
           ignitionMirror.remove();
           ignitionMirror = null;
         }
-        window.setTimeout(callback, 420);
+        if (!state.sent) callback();
       }
     }
 
@@ -932,6 +943,11 @@
   });
   els.noteInput.addEventListener("paste", () => {
     window.setTimeout(refreshComposer, 0);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && state.submitting && !state.sent) {
+      finishSending();
+    }
   });
   els.igniteButton.addEventListener("click", beginIgnite);
   els.gateCloseBtn.addEventListener("click", () => {

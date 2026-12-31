@@ -1810,7 +1810,7 @@ body {
 .wreath-main,
 .wreath-inner {
   transform-box: view-box;
-  transform-origin: 210px 210px;
+  transform-origin: 50% 50%;
 }
 
 .wreath-track {
