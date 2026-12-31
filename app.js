@@ -307,7 +307,7 @@
     els.xpid.textContent = `XP-${profile.xpid}`;
     els.nickname.textContent = profile.name;
     els.level.textContent = `LV${profile.lv}`;
-    els.patLabel.textContent = profile.pat ? "永恒者" : "普通玩家";
+    els.patLabel.textContent = profile.pat ? "✪ 永恒者" : "普通玩家";
     els.identityPat.hidden = !profile.pat;
     els.postNo.textContent = profile.postNo;
     els.app.classList.toggle("is-pat", profile.pat);
@@ -457,11 +457,23 @@
     els.igniteButton.classList.add("is-sending");
     els.igniteText.textContent = "正在点亮萤火";
 
-    startTextIgnition(() => {
-      els.success.hidden = false;
-      requestAnimationFrame(() => els.success.classList.add("is-visible"));
-      state.successAt = performance.now();
-      els.successCountdown.textContent = "10 秒后将把留言交回 Bot";
+    // 先收起系统键盘并回到整页视图；随后两帧再测量文字与徽章位置。
+    els.noteInput.blur();
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    window.setTimeout(() => {
+      if (state.submitting && !state.successAt) {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      }
+    }, 320);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        startTextIgnition(() => {
+          els.success.hidden = false;
+          requestAnimationFrame(() => els.success.classList.add("is-visible"));
+          state.successAt = performance.now();
+          els.successCountdown.textContent = "10 秒后将把留言交回 Bot";
+        });
+      });
     });
   }
 
@@ -478,11 +490,13 @@
   const ambientParticles = [];
   const gatherParticles = [];
   const burstParticles = [];
+  let lastBadgeCenter = { x: window.innerWidth / 2, y: window.innerHeight * .45 };
   let ignitionStart = 0;
   let ignitionBurstAt = 0;
   let ignitionBurstPlayed = false;
   let ignitionDone = null;
   let ignitionMirror = null;
+  const branchNodes = Array.from(document.querySelectorAll(".branch-point"));
 
   function resizeCanvas() {
     viewportWidth = window.innerWidth;
@@ -495,9 +509,12 @@
     context.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
   }
 
-  function centerOf(element) {
-    const rect = element.getBoundingClientRect();
+  function centerOfRect(rect) {
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+
+  function centerOf(element) {
+    return centerOfRect(element.getBoundingClientRect());
   }
 
   function branchTargets() {
@@ -507,9 +524,8 @@
       { x: viewportWidth * .48, y: viewportHeight * .4 },
       { x: viewportWidth * .86, y: viewportHeight * .68 },
     ];
-    const nodes = Array.from(document.querySelectorAll(".branch-point"));
-    if (!nodes.length) return defaults;
-    return nodes.map(centerOf);
+    if (!branchNodes.length) return defaults;
+    return branchNodes.map(centerOf);
   }
 
   function randomBetween(min, max) {
@@ -524,13 +540,12 @@
     };
   }
 
-  function makeControl(start, end, bend = 90) {
+  function makeControlWithSide(start, end, bend = 90, side = 1) {
     const midX = (start.x + end.x) / 2;
     const midY = (start.y + end.y) / 2;
     const dx = end.x - start.x;
     const dy = end.y - start.y;
     const length = Math.hypot(dx, dy) || 1;
-    const side = Math.random() < .5 ? -1 : 1;
     return {
       x: midX - (dy / length) * bend * side,
       y: midY + (dx / length) * bend * side,
@@ -541,28 +556,38 @@
     if (!state.profile || els.app.hidden || !els.patCore.offsetParent) return;
     if (now - lastAmbientEmit < randomBetween(130, 320)) return;
     lastAmbientEmit = now;
-    const start = centerOf(els.patCore);
+    const badgeRect = els.patCore.getBoundingClientRect();
+    if (badgeRect.width <= 0) return;
     const targets = branchTargets();
-    const target = targets[Math.floor(Math.random() * targets.length)];
-    const startAngle = randomBetween(0, Math.PI * 2);
-    const startDistance = randomBetween(18, 61);
-    const startJitter = {
-      x: start.x + Math.cos(startAngle) * startDistance,
-      y: start.y + Math.sin(startAngle) * startDistance,
-    };
-    const end = {
-      x: target.x + randomBetween(-28, 28),
-      y: target.y + randomBetween(-20, 20),
-    };
+    const targetIndex = Math.floor(Math.random() * targets.length);
     ambientParticles.push({
-      start: startJitter,
-      control: makeControl(startJitter, end, randomBetween(55, 130)),
-      end,
+      startAngle: randomBetween(0, Math.PI * 2),
+      startRadiusFactor: randomBetween(.43, .68),
+      targetIndex,
+      targetOffset: {
+        x: randomBetween(-28, 28),
+        y: randomBetween(-20, 20),
+      },
+      bend: randomBetween(55, 130),
+      side: Math.random() < .5 ? -1 : 1,
       born: now,
       duration: randomBetween(3200, 6800),
       size: randomBetween(.9, 2.1),
       alpha: randomBetween(.32, .82),
     });
+  }
+
+  function beginParticleFrame(badgeRect) {
+    context.save();
+    if (badgeRect.width <= 0) return;
+    const center = centerOfRect(badgeRect);
+    const radius = badgeRect.width * .339;
+    context.beginPath();
+    context.rect(0, 0, viewportWidth, viewportHeight);
+    context.moveTo(center.x + radius, center.y);
+    context.arc(center.x, center.y, radius, 0, Math.PI * 2, true);
+    // 挖掉徽章实体圆面：粒子经过这里会被遮住，看起来从徽章背后穿过。
+    context.clip("evenodd");
   }
 
   function drawGlowDot(x, y, radius, alpha, color = "128,220,255") {
@@ -585,7 +610,17 @@
   function tickParticles(now) {
     particleFrame = requestAnimationFrame(tickParticles);
     context.clearRect(0, 0, viewportWidth, viewportHeight);
+    const badgeRect = els.patCore.getBoundingClientRect();
+    const badgeWidth = badgeRect.width;
+    if (badgeWidth > 0) {
+      lastBadgeCenter = centerOfRect(badgeRect);
+    }
+    const badgeCenter = badgeWidth > 0 ? centerOfRect(badgeRect) : lastBadgeCenter;
+    const branchPoints = branchTargets();
+    const boardRect = els.messageBoard.getBoundingClientRect();
     emitAmbient(now);
+
+    beginParticleFrame(badgeRect);
 
     for (let index = ambientParticles.length - 1; index >= 0; index -= 1) {
       const particle = ambientParticles[index];
@@ -594,10 +629,31 @@
         ambientParticles.splice(index, 1);
         continue;
       }
-      const point = bezier(particle.start, particle.control, particle.end, progress);
+      const start = {
+        x: badgeCenter.x
+          + Math.cos(particle.startAngle) * badgeWidth * particle.startRadiusFactor,
+        y: badgeCenter.y
+          + Math.sin(particle.startAngle) * badgeWidth * particle.startRadiusFactor,
+      };
+      const target = branchPoints[particle.targetIndex % branchPoints.length];
+      const end = {
+        x: target.x + particle.targetOffset.x,
+        y: target.y + particle.targetOffset.y,
+      };
+      const control = makeControlWithSide(
+        start, end, particle.bend, particle.side
+      );
+      const point = bezier(start, control, end, progress);
       const shimmer = .68 + .32 * Math.sin(now * .006 + index);
       const alpha = Math.sin(Math.PI * progress) * particle.alpha * shimmer;
-      if (particle.previous && progress > .012) {
+      if (
+        particle.previous
+        && progress > .012
+        && Math.hypot(
+          point.x - particle.previous.x,
+          point.y - particle.previous.y
+        ) < 28
+      ) {
         context.beginPath();
         context.moveTo(particle.previous.x, particle.previous.y);
         context.lineTo(point.x, point.y);
@@ -608,7 +664,7 @@
       drawGlowDot(point.x, point.y, particle.size, alpha);
       particle.previous = point;
       if (progress > .92) {
-        drawGlowDot(particle.end.x, particle.end.y, particle.size * .45, alpha * .48);
+        drawGlowDot(end.x, end.y, particle.size * .45, alpha * .48);
       }
     }
 
@@ -617,13 +673,24 @@
       for (const particle of gatherParticles) {
         const t = Math.max(0, Math.min(1, (elapsed - particle.delay) / particle.duration));
         if (t <= 0) continue;
-        const point = bezier(particle.start, particle.control, particle.end, t);
+        const start = {
+          x: boardRect.left + particle.startOffset.x,
+          y: boardRect.top + particle.startOffset.y,
+        };
+        const end = {
+          x: badgeCenter.x + particle.targetOffset.x,
+          y: badgeCenter.y + particle.targetOffset.y,
+        };
+        const control = makeControlWithSide(
+          start, end, particle.bend, particle.side
+        );
+        const point = bezier(start, control, end, t);
         const alpha = Math.sin(Math.PI * Math.min(1, t * 1.08)) * .86;
         drawGlowDot(point.x, point.y, particle.size, alpha);
       }
       if (!ignitionBurstPlayed && now >= ignitionBurstAt) {
         ignitionBurstPlayed = true;
-        playBurst(centerOf(els.patCore));
+        playBurst();
       }
       if (ignitionDone && now >= ignitionBurstAt + 1550) {
         const callback = ignitionDone;
@@ -660,11 +727,18 @@
         continue;
       }
       const alpha = (particle.life / particle.maxLife) * particle.alpha;
-      drawGlowDot(particle.x, particle.y, particle.size, alpha, particle.color);
+      drawGlowDot(
+        badgeCenter.x + particle.x,
+        badgeCenter.y + particle.y,
+        particle.size,
+        alpha,
+        particle.color,
+      );
     }
+    context.restore();
   }
 
-  function playBurst(origin) {
+  function playBurst() {
     els.patCore.classList.add("is-lit");
     els.scene.classList.add("is-lit");
     window.setTimeout(() => els.patCore.classList.remove("is-lit"), 680);
@@ -676,8 +750,8 @@
       const speed = randomBetween(1.4, upward ? 6.2 : 4.3);
       const life = Math.floor(randomBetween(48, 112));
       burstParticles.push({
-        x: origin.x + randomBetween(-8, 8),
-        y: origin.y + randomBetween(-8, 8),
+        x: randomBetween(-8, 8),
+        y: randomBetween(-8, 8),
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - (upward ? randomBetween(.4, 1.8) : .1),
         gravity: randomBetween(.015, .045),
@@ -698,8 +772,8 @@
       const angle = randomBetween(Math.PI * 1.08, Math.PI * 1.92);
       const life = Math.floor(randomBetween(130, 190));
       burstParticles.push({
-        x: origin.x,
-        y: origin.y,
+        x: 0,
+        y: 0,
         vx: Math.cos(angle) * randomBetween(.8, 2.1),
         vy: Math.sin(angle) * randomBetween(1.8, 4.5),
         gravity: -.004,
@@ -716,7 +790,9 @@
 
   function startTextIgnition(done) {
     const content = trimmedContent();
-    const targetCenter = centerOf(els.patCore);
+    const badgeRect = els.patCore.getBoundingClientRect();
+    const boardRect = els.messageBoard.getBoundingClientRect();
+    const badgeSpan = Math.min(34, Math.max(22, badgeRect.width * .22));
     const mirror = document.createElement("div");
     mirror.className = "text-mirror";
     mirror.setAttribute("aria-hidden", "true");
@@ -761,18 +837,19 @@
       for (let sub = 0; sub < particlePerCharacter; sub += 1) {
         if (emitted >= particleCap) break;
         emitted += 1;
-        const start = {
-          x: rect.left + randomBetween(1, Math.max(2, rect.width - 1)),
-          y: rect.top + randomBetween(1, Math.max(2, rect.height - 1)),
-        };
-        const target = {
-          x: targetCenter.x + randomBetween(-29, 29),
-          y: targetCenter.y + randomBetween(-29, 29),
-        };
         const particle = {
-          start,
-          control: makeControl(start, target, randomBetween(22, 92)),
-          end: target,
+          startOffset: {
+            x: rect.left - boardRect.left
+              + randomBetween(1, Math.max(2, rect.width - 1)),
+            y: rect.top - boardRect.top
+              + randomBetween(1, Math.max(2, rect.height - 1)),
+          },
+          targetOffset: {
+            x: randomBetween(-badgeSpan, badgeSpan),
+            y: randomBetween(-badgeSpan, badgeSpan),
+          },
+          bend: randomBetween(22, 92),
+          side: Math.random() < .5 ? -1 : 1,
           delay: fadeDelay + randomBetween(0, 150),
           duration: randomBetween(780, 1260),
           size: randomBetween(.72, 2.15),
@@ -786,18 +863,19 @@
     if (!gatherParticles.length) {
       const rect = els.noteInput.getBoundingClientRect();
       for (let index = 0; index < 12; index += 1) {
-        const start = {
-          x: rect.left + randomBetween(8, rect.width - 8),
-          y: rect.top + randomBetween(8, rect.height - 8),
-        };
-        const target = {
-          x: targetCenter.x + randomBetween(-26, 26),
-          y: targetCenter.y + randomBetween(-26, 26),
-        };
         gatherParticles.push({
-          start,
-          control: makeControl(start, target, randomBetween(25, 90)),
-          end: target,
+          startOffset: {
+            x: rect.left - boardRect.left
+              + randomBetween(8, Math.max(9, rect.width - 8)),
+            y: rect.top - boardRect.top
+              + randomBetween(8, Math.max(9, rect.height - 8)),
+          },
+          targetOffset: {
+            x: randomBetween(-badgeSpan + 3, badgeSpan - 3),
+            y: randomBetween(-badgeSpan + 3, badgeSpan - 3),
+          },
+          bend: randomBetween(25, 90),
+          side: Math.random() < .5 ? -1 : 1,
           delay: randomBetween(0, 180),
           duration: randomBetween(780, 1200),
           size: randomBetween(.8, 2),
@@ -845,6 +923,13 @@
   }
 
   els.noteInput.addEventListener("input", refreshComposer);
+  els.noteInput.addEventListener("focus", () => {
+    window.setTimeout(() => {
+      if (document.activeElement === els.noteInput) {
+        els.messageBoard.scrollIntoView({ block: "nearest", behavior: "auto" });
+      }
+    }, 180);
+  });
   els.noteInput.addEventListener("paste", () => {
     window.setTimeout(refreshComposer, 0);
   });
