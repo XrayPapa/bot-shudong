@@ -4,7 +4,6 @@
   const PUBLIC_KEY_B64 =
     "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0yASCVhvXc1v9cMQcqQGsMIQG9DYaJGjAFQQ+7XH30E2BpB7Kh9w7JYdn/i3SRKYny3bS8OJ6hvo/uis+GAEBg==";
   const MAX_CHARS = 50;
-  const SUCCESS_HOLD_MS = 260;
   const MIN_SUBMIT_SECONDS = 12;
   // 正式模式：必须持有 Bot 签发的 ECDSA 短期票据才能进入。
   const TICKET_BYPASS = false;
@@ -481,8 +480,8 @@
           els.success.hidden = false;
           requestAnimationFrame(() => els.success.classList.add("is-visible"));
           state.successAt = performance.now();
-          els.successCountdown.textContent = "正在把留言交回 Bot，请稍候……";
-          window.setTimeout(finishSending, SUCCESS_HOLD_MS);
+          els.successCountdown.textContent = "正在把留言交回 Bot……";
+          finishSending();
         });
       });
     });
@@ -703,7 +702,7 @@
         ignitionBurstPlayed = true;
         playBurst();
       }
-      if (ignitionDone && now >= ignitionBurstAt + 900) {
+      if (ignitionDone && now >= ignitionBurstAt + 420) {
         const callback = ignitionDone;
         ignitionDone = null;
         ignitionStart = 0;
