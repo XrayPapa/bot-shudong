@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#02050a">
+  <title>树洞 · 点亮一簇萤火</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=20270101a">
+</head>
+<body class="is-loading">
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <section class="screen loading-screen" id="loadingScreen">
+    <div class="loading-mark" aria-hidden="true">
+      <span></span><i></i><b>✪</b>
+    </div>
+    <p>正在辨认树洞深处的微光</p>
+  </section>
+
+  <section class="screen gate-screen" id="gateScreen" hidden>
+    <div class="gate-dark" aria-hidden="true"></div>
+    <div class="gate-emblem" aria-hidden="true">✪</div>
+    <p class="eyebrow">树洞来信</p>
+    <h1 id="gateTitle">微光已经熄灭</h1>
+    <p id="gateReason" class="gate-reason"></p>
+    <div class="gate-steps" id="gateSteps"></div>
+    <button class="button button-gate" id="gateCloseBtn" type="button">关闭并返回 Bot</button>
+  </section>
+
+  <main class="app" id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span>XrayPapaGame</span>
+        <b>树洞 · 萤火留言</b>
+      </div>
+      <div class="expiry" id="expiryBox">
+        <small>本次授权</small>
+        <b id="expiryText">30:00</b>
+      </div>
+    </header>
+
+    <section class="identity" aria-label="留言者身份">
+      <div class="identity-main">
+        <span id="xpidText">XP-未同步</span>
+        <span class="pat-inline" id="identityPat" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="15" fill="currentColor"/>
+            <polygon points="16,5 19,12.5 27,13 20.7,18.2 22.7,26 16,21.7 9.3,26 11.3,18.2 5,13 13,12.5" fill="#07101a"/>
+          </svg>
+        </span>
+        <i>·</i>
+        <strong id="nicknameText">Telegram 玩家</strong>
+      </div>
+      <div class="identity-side">
+        <span id="levelText">LV --</span>
+        <b id="patLabel">普通玩家</b>
+      </div>
+    </section>
+
+    <section class="scene" id="scene">
+      <div class="post-token">
+        <small>正在为这条树洞留下萤火</small>
+        <b id="postNoText">SD-</b>
+      </div>
+
+      <div class="pat-stage">
+        <div class="pat-halo" id="patHalo" aria-hidden="true"></div>
+        <div class="pat-core" id="patCore" aria-label="永恒者标识">
+          <svg viewBox="0 0 180 180" role="img" aria-label="永恒者">
+            <defs>
+              <radialGradient id="patMetal" cx="35%" cy="28%" r="78%">
+                <stop offset="0" stop-color="#f4f7ff"/>
+                <stop offset=".34" stop-color="#8b94a8"/>
+                <stop offset=".72" stop-color="#222a3a"/>
+                <stop offset="1" stop-color="#0a101a"/>
+              </radialGradient>
+              <filter id="patBlur" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="7"/>
+              </filter>
+            </defs>
+            <circle cx="90" cy="90" r="75" fill="#58c8ff" opacity=".24" filter="url(#patBlur)"/>
+            <circle cx="90" cy="90" r="70" fill="url(#patMetal)" stroke="#d7e8ff" stroke-opacity=".66" stroke-width="2"/>
+            <circle cx="90" cy="90" r="59" fill="#07101a" stroke="#90dcff" stroke-opacity=".5" stroke-width="1.4"/>
+            <polygon points="90,34 103,71 143,72 111,96 123,135 90,112 57,135 69,96 37,72 77,71"
+                     fill="#d9efff"/>
+            <circle cx="90" cy="90" r="70" fill="none" stroke="#73d4ff" stroke-opacity=".24" stroke-width="8"/>
+          </svg>
+        </div>
+        <span class="halo-ring ring-one" aria-hidden="true"></span>
+        <span class="halo-ring ring-two" aria-hidden="true"></span>
+      </div>
+
+      <div class="tree-wrap" aria-hidden="true">
+        <svg class="tree" viewBox="0 0 720 620" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="trunk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#101a25"/>
+              <stop offset=".58" stop-color="#07101a"/>
+              <stop offset="1" stop-color="#020509"/>
+            </linearGradient>
+            <filter id="treeGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="6"/>
+            </filter>
+          </defs>
+          <path class="tree-glow" d="M372 620 C348 510 329 408 347 283 C355 225 334 165 287 108 C338 138 373 180 386 237 C408 166 447 118 494 85 C453 143 432 197 423 256 C447 228 485 209 530 200 C482 235 447 276 433 337 C419 404 447 515 474 620 Z"
+                fill="#2d9dd0" opacity=".12" filter="url(#treeGlow)"/>
+          <path d="M372 620 C348 510 329 408 347 283 C355 225 334 165 287 108 C338 138 373 180 386 237 C408 166 447 118 494 85 C453 143 432 197 423 256 C447 228 485 209 530 200 C482 235 447 276 433 337 C419 404 447 515 474 620 Z"
+                fill="url(#trunk)" stroke="#1c3446" stroke-width="1.5"/>
+          <path d="M388 277 C358 351 363 469 391 620 M424 287 C406 383 414 507 445 620"
+                fill="none" stroke="#27465a" stroke-opacity=".6" stroke-width="3"/>
+          <ellipse cx="374" cy="301" rx="20" ry="36" fill="#010307" stroke="#1c3446" stroke-width="2"/>
+          <ellipse cx="408" cy="364" rx="13" ry="23" fill="#010307"/>
+          <path d="M347 283 C294 231 252 223 212 209 M423 256 C486 261 546 289 610 326 M433 337 C515 347 575 391 660 456"
+                fill="none" stroke="#132838" stroke-linecap="round" stroke-width="10"/>
+          <path d="M312 230 C277 182 232 155 184 141 M469 255 C516 204 565 173 620 157 M471 361 C531 346 589 354 650 382"
+                fill="none" stroke="#0b1a26" stroke-linecap="round" stroke-width="6"/>
+          <g class="branch-nodes" fill="#72d8ff" opacity=".28">
+            <circle cx="184" cy="141" r="3"/><circle cx="212" cy="209" r="2.5"/>
+            <circle cx="494" cy="85" r="3"/><circle cx="610" cy="157" r="2.8"/>
+            <circle cx="660" cy="456" r="2.5"/><circle cx="650" cy="382" r="2.5"/>
+          </g>
+        </svg>
+        <span class="branch-point" data-branch="1" style="left:18%;top:23%"></span>
+        <span class="branch-point" data-branch="2" style="left:67%;top:15%"></span>
+        <span class="branch-point" data-branch="3" style="left:43%;top:26%"></span>
+        <span class="branch-point" data-branch="4" style="left:86%;top:62%"></span>
+        <span class="branch-point" data-branch="5" style="left:73%;top:54%"></span>
+        <span class="branch-point" data-branch="6" style="left:31%;top:42%"></span>
+      </div>
+
+      <div class="scene-copy">
+        <p>树洞漆黑一片，看不见前路。</p>
+        <p>留下一束萤火，为等待回音的发布者照亮方向。</p>
+      </div>
+    </section>
+
+    <section class="composer" id="composer">
+      <div class="composer-head">
+        <span>留下你的留言</span>
+        <b><i id="charCount">0</i> / 50</b>
+      </div>
+      <div class="message-board" id="messageBoard">
+        <textarea id="noteInput" rows="4" maxlength="100"
+                  placeholder="写下五十字以内的话……"
+                  aria-label="树洞留言，限五十字"></textarea>
+        <div class="board-glow" aria-hidden="true"></div>
+      </div>
+      <p class="disclosure">
+        本次为实名萤火。提交后，发布者将看到你的 XPID、昵称、LV 与 PAT 标识，
+        并可直接获取与你 Telegram 私信的联系入口。
+      </p>
+      <button class="ignite-button" id="igniteButton" type="button" disabled>
+        <span class="button-spark" aria-hidden="true">✦</span>
+        <b id="igniteButtonText">留下萤火</b>
+      </button>
+    </section>
+
+    <section class="success-screen" id="successScreen" hidden>
+      <div class="success-glow" aria-hidden="true"></div>
+      <p class="success-kicker">你的光，已经穿过黑暗</p>
+      <h1>萤火已成功点亮</h1>
+      <p>短暂的光，照见了树洞深处。</p>
+      <p>迷途之人似乎找到了方向。</p>
+      <div class="success-seal" aria-hidden="true">✪</div>
+      <p class="success-copy">请耐心等待，知心者终会相遇……</p>
+      <small id="successCountdown">10 秒后将把留言交回 Bot</small>
+    </section>
+  </main>
+
+  <section class="screen sent-gate" id="sentGate" hidden>
+    <div class="sent-symbol" aria-hidden="true">✦</div>
+    <p class="eyebrow">萤火已送出</p>
+    <h1>留言已发往 Bot</h1>
+    <p>树洞发布者查看留言后，可以直接向你发起 Telegram 私信。</p>
+    <p class="sent-note">若窗口尚未关闭，可以直接点击下方按钮返回 Bot。</p>
+    <button class="button button-gate" id="sentCloseBtn" type="button">返回 Bot</button>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="preview-ribbon" id="previewRibbon" hidden>界面预览 · 不发送数据</div>
+
+  <script src="app.js?v=20270101a"></script>
+</body>
+</html>

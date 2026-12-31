@@ -1,0 +1,751 @@
+(() => {
+  "use strict";
+
+  const PUBLIC_KEY_B64 =
+    "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0yASCVhvXc1v9cMQcqQGsMIQG9DYaJGjAFQQ+7XH30E2BpB7Kh9w7JYdn/i3SRKYny3bS8OJ6hvo/uis+GAEBg==";
+  const MAX_CHARS = 50;
+  const SUCCESS_HOLD_MS = 10000;
+  const MIN_SUBMIT_SECONDS = 12;
+
+  const tg = window.Telegram && window.Telegram.WebApp
+    ? window.Telegram.WebApp
+    : null;
+  const inTelegram = Boolean(tg && tg.initData);
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    body: document.body,
+    loading: $("loadingScreen"),
+    gate: $("gateScreen"),
+    gateTitle: $("gateTitle"),
+    gateReason: $("gateReason"),
+    gateSteps: $("gateSteps"),
+    gateCloseBtn: $("gateCloseBtn"),
+    app: $("app"),
+    scene: $("scene"),
+    xpid: $("xpidText"),
+    nickname: $("nicknameText"),
+    level: $("levelText"),
+    patLabel: $("patLabel"),
+    identityPat: $("identityPat"),
+    postNo: $("postNoText"),
+    expiryBox: $("expiryBox"),
+    expiryText: $("expiryText"),
+    patCore: $("patCore"),
+    composer: $("composer"),
+    noteInput: $("noteInput"),
+    messageBoard: $("messageBoard"),
+    charCount: $("charCount"),
+    igniteButton: $("igniteButton"),
+    igniteText: $("igniteButtonText"),
+    success: $("successScreen"),
+    successCountdown: $("successCountdown"),
+    sentGate: $("sentGate"),
+    sentCloseBtn: $("sentCloseBtn"),
+    toast: $("toast"),
+    previewRibbon: $("previewRibbon"),
+    canvas: $("fxCanvas"),
+  };
+
+  const state = {
+    profile: null,
+    ticket: null,
+    preview: false,
+    expiresAt: 0,
+    submitting: false,
+    successAt: 0,
+    sent: false,
+    countdownTimer: null,
+    toastTimer: null,
+  };
+
+  function readTelegramUser() {
+    const direct = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (direct) return direct;
+    if (!tg || !tg.initData) return null;
+    try {
+      const raw = new URLSearchParams(tg.initData).get("user");
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function base64ToBytes(value) {
+    const binary = window.atob(value);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    return bytes;
+  }
+
+  function base64UrlToBytes(value) {
+    const normalized = String(value || "")
+      .replaceAll("-", "+")
+      .replaceAll("_", "/");
+    const padding = "=".repeat((4 - (normalized.length % 4)) % 4);
+    return base64ToBytes(normalized + padding);
+  }
+
+  async function verifyTicket(ticket) {
+    try {
+      const [payloadPart, signaturePart] = String(ticket || "").split(".");
+      if (!payloadPart || !signaturePart || !window.crypto?.subtle) {
+        return { ok: false, reason: "crypto_unavailable" };
+      }
+      const payloadBytes = base64UrlToBytes(payloadPart);
+      const signature = base64UrlToBytes(signaturePart);
+      const publicKey = await window.crypto.subtle.importKey(
+        "spki",
+        base64ToBytes(PUBLIC_KEY_B64),
+        { name: "ECDSA", namedCurve: "P-256" },
+        false,
+        ["verify"]
+      );
+      const valid = await window.crypto.subtle.verify(
+        { name: "ECDSA", hash: "SHA-256" },
+        publicKey,
+        signature,
+        payloadBytes
+      );
+      if (!valid) return { ok: false, reason: "signature_invalid" };
+
+      const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
+      const nowSeconds = Math.floor(Date.now() / 1000);
+      if (!payload || payload.v !== 1 || payload.scope !== "shudong_note") {
+        return { ok: false, reason: "invalid_payload" };
+      }
+      if (!Number.isFinite(payload.exp) || payload.exp <= nowSeconds) {
+        return { ok: false, reason: "expired" };
+      }
+      if (!Number.isFinite(payload.iat) || payload.iat > nowSeconds + 300) {
+        return { ok: false, reason: "invalid_payload" };
+      }
+      if (!/^\d{4}$/.test(String(payload.xpid || ""))) {
+        return { ok: false, reason: "invalid_payload" };
+      }
+      if (!Number.isInteger(payload.lv) || payload.lv < 1 || payload.lv > 3) {
+        return { ok: false, reason: "invalid_payload" };
+      }
+      if (!/^SD-\d+$/.test(String(payload.post_no || ""))) {
+        return { ok: false, reason: "invalid_payload" };
+      }
+      if (!payload.sid || String(payload.sid).length < 8) {
+        return { ok: false, reason: "invalid_payload" };
+      }
+
+      const telegramUser = readTelegramUser();
+      if (telegramUser && Number(payload.uid) !== Number(telegramUser.id)) {
+        return { ok: false, reason: "wrong_user" };
+      }
+      if (!telegramUser && inTelegram) {
+        return { ok: false, reason: "telegram_user_missing" };
+      }
+      return {
+        ok: true,
+        profile: {
+          uid: Number(payload.uid),
+          xpid: String(payload.xpid).padStart(4, "0"),
+          lv: Number(payload.lv),
+          pat: Boolean(payload.pat),
+          name: String(payload.name || "").slice(0, 32) || "树洞旅人",
+          postNo: String(payload.post_no),
+          sessionId: String(payload.sid),
+          exp: Number(payload.exp),
+        },
+      };
+    } catch (error) {
+      console.warn("树洞票据校验失败", error);
+      return { ok: false, reason: "signature_invalid" };
+    }
+  }
+
+  function previewProfile() {
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("preview") !== "1") return null;
+    const xpid = String(query.get("xpid") || "1042").replace(/\D/g, "").slice(-4).padStart(4, "0");
+    const lv = Math.min(3, Math.max(1, Number(query.get("lv") || 3) || 3));
+    const postNo = /^SD-\d+$/.test(query.get("post") || "")
+      ? query.get("post")
+      : "SD-42";
+    return {
+      uid: 0,
+      xpid,
+      lv,
+      pat: query.get("pat") !== "0",
+      name: String(query.get("name") || "夜行旅人").slice(0, 32),
+      postNo,
+      sessionId: "preview-session",
+      exp: Math.floor(Date.now() / 1000) + 1800,
+    };
+  }
+
+  function initializeTelegramViewport() {
+    if (!tg) return;
+    try {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor?.("#02050a");
+      tg.setBackgroundColor?.("#02050a");
+      tg.setBottomBarColor?.("#010307");
+    } catch (_) {
+      // Continue with browser viewport fallback.
+    }
+
+    const sync = () => {
+      const safe = tg.safeAreaInset || {};
+      const content = tg.contentSafeAreaInset || {};
+      const set = (name, value) => {
+        document.documentElement.style.setProperty(name, `${Math.max(0, Number(value) || 0)}px`);
+      };
+      set("--safe-top", Math.max(Number(safe.top) || 0, Number(content.top) || 0));
+      set("--safe-right", Math.max(Number(safe.right) || 0, Number(content.right) || 0));
+      set("--safe-bottom", Math.max(Number(safe.bottom) || 0, Number(content.bottom) || 0));
+      set("--safe-left", Math.max(Number(safe.left) || 0, Number(content.left) || 0));
+      const height = Math.min(
+        Number(window.innerHeight) || 0,
+        Number(window.visualViewport?.height) || Number(window.innerHeight) || 0
+      );
+      document.documentElement.style.setProperty("--app-height", `${height}px`);
+      resizeCanvas();
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    window.addEventListener("orientationchange", sync);
+    window.visualViewport?.addEventListener("resize", sync);
+    tg.onEvent?.("viewportChanged", sync);
+    tg.onEvent?.("safeAreaChanged", sync);
+    tg.onEvent?.("contentSafeAreaChanged", sync);
+  }
+
+  const gateCopy = {
+    expired() {
+      return {
+        title: "微光已经熄灭",
+        reason: "迷途者的声音越来越远，树洞重新陷入黑暗。本次 30 分钟留言授权已经失效。",
+        steps: [
+          "返回游戏主群",
+          "打开树洞话题并找到原树洞",
+          "重新点击「树洞留言」获取授权",
+        ],
+      };
+    },
+    missing() {
+      return {
+        title: "没有收到树洞票据",
+        reason: "当前页面没有 Bot 签发的一次性留言授权，无法操作。",
+        steps: [
+          "返回游戏主群",
+          "点击开启留言的树洞下方「树洞留言」",
+          "在 Bot 私信中完成确认并重新进入",
+        ],
+      };
+    },
+    wrong_user() {
+      return {
+        title: "这束萤火不属于当前账号",
+        reason: "票据绑定的 Telegram 账号与当前打开 Mini App 的账号不一致。",
+        steps: ["关闭当前页面", "使用收到授权的账号重新点击 Bot 键盘按钮"],
+      };
+    },
+    crypto_unavailable() {
+      return {
+        title: "当前客户端无法校验票据",
+        reason: "Telegram 客户端没有提供安全签名校验能力，请升级后重试。",
+        steps: ["升级 Telegram", "返回 Bot 重新获取树洞留言授权"],
+      };
+    },
+    default() {
+      return {
+        title: "树洞门禁没有打开",
+        reason: "票据无效、已使用，或与当前树洞不匹配。",
+        steps: [
+          "返回游戏主群",
+          "重新点击原树洞的「树洞留言」",
+          "完成 Bot 确认后重新进入",
+        ],
+      };
+    },
+  };
+
+  function showGate(reason, titleOverride) {
+    const copy = (gateCopy[reason] || gateCopy.default)();
+    els.gateTitle.textContent = titleOverride || copy.title;
+    els.gateReason.textContent = copy.reason;
+    els.gateSteps.replaceChildren(
+      ...copy.steps.map((text, index) => {
+        const row = document.createElement("div");
+        const number = document.createElement("b");
+        const label = document.createElement("span");
+        number.textContent = String(index + 1).padStart(2, "0");
+        label.textContent = text;
+        row.append(number, label);
+        return row;
+      })
+    );
+    els.loading.hidden = true;
+    els.app.hidden = true;
+    els.success.hidden = true;
+    els.sentGate.hidden = true;
+    els.gate.hidden = false;
+  }
+
+  function showToast(message, duration = 2200) {
+    window.clearTimeout(state.toastTimer);
+    els.toast.textContent = message;
+    els.toast.classList.add("is-visible");
+    state.toastTimer = window.setTimeout(
+      () => els.toast.classList.remove("is-visible"),
+      duration
+    );
+  }
+
+  function populateProfile(profile) {
+    els.xpid.textContent = `XP-${profile.xpid}`;
+    els.nickname.textContent = profile.name;
+    els.level.textContent = `LV${profile.lv}`;
+    els.patLabel.textContent = profile.pat ? "永恒者" : "普通玩家";
+    els.identityPat.hidden = !profile.pat;
+    els.postNo.textContent = profile.postNo;
+    els.app.classList.toggle("is-pat", profile.pat);
+  }
+
+  function showApp(profile) {
+    state.profile = profile;
+    state.expiresAt = profile.exp;
+    populateProfile(profile);
+    els.loading.hidden = true;
+    els.gate.hidden = true;
+    els.app.hidden = false;
+    els.body.classList.remove("is-loading");
+    startClock();
+    startParticleField();
+  }
+
+  function codePoints(text) {
+    return Array.from(String(text || ""));
+  }
+
+  function trimmedContent() {
+    return els.noteInput.value.replace(/\r/g, "").trim();
+  }
+
+  function refreshComposer() {
+    const chars = codePoints(els.noteInput.value);
+    if (chars.length > MAX_CHARS) {
+      els.noteInput.value = chars.slice(0, MAX_CHARS).join("");
+    }
+    const count = codePoints(els.noteInput.value).length;
+    els.charCount.textContent = String(count);
+    const remaining = state.expiresAt - Math.floor(Date.now() / 1000);
+    const canSend =
+      !state.submitting &&
+      count > 0 &&
+      trimmedContent().length > 0 &&
+      remaining >= MIN_SUBMIT_SECONDS;
+    els.igniteButton.disabled = !canSend;
+  }
+
+  function formatRemaining(seconds) {
+    const safe = Math.max(0, Math.floor(seconds));
+    const minutes = Math.floor(safe / 60);
+    const rest = safe % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
+  }
+
+  function startClock() {
+    window.clearInterval(state.countdownTimer);
+    const tick = () => {
+      const now = Math.floor(Date.now() / 1000);
+      const remaining = state.expiresAt - now;
+      if (state.successAt) {
+        const left = Math.max(0, Math.ceil((state.successAt + SUCCESS_HOLD_MS - performance.now()) / 1000));
+        els.successCountdown.textContent = `${left} 秒后将把留言交回 Bot`;
+        if (performance.now() >= state.successAt + SUCCESS_HOLD_MS && !state.sent) {
+          finishSending();
+        }
+        return;
+      }
+      els.expiryText.textContent = formatRemaining(remaining);
+      els.expiryBox.classList.toggle("is-ending", remaining <= 120);
+      if (remaining <= 0 && !state.submitting && !state.sent) {
+        window.clearInterval(state.countdownTimer);
+        showGate("expired");
+        return;
+      }
+      refreshComposer();
+    };
+    tick();
+    state.countdownTimer = window.setInterval(tick, 500);
+  }
+
+  function buildPayload(content) {
+    return {
+      type: "shudong_firefly_note",
+      version: 1,
+      ticket: state.ticket,
+      post_no: state.profile.postNo,
+      session_id: state.profile.sessionId,
+      content,
+    };
+  }
+
+  function utf8Size(value) {
+    return new TextEncoder().encode(value).length;
+  }
+
+  function showSentGate(preview = false) {
+    els.success.hidden = true;
+    els.app.hidden = true;
+    els.sentGate.hidden = false;
+    if (preview) {
+      els.sentGate.querySelector("h1").textContent = "预览动画已经完成";
+      els.sentGate.querySelectorAll("p")[0].textContent =
+        "当前是界面预览模式，没有向 Bot 发送任何数据。";
+      els.sentGate.querySelector(".sent-note").textContent =
+        "正式版本会在 10 秒动画后自动交回 Bot 并关闭窗口。";
+    }
+  }
+
+  function finishSending() {
+    if (state.sent) return;
+    state.sent = true;
+    window.clearInterval(state.countdownTimer);
+    if (state.preview) {
+      showSentGate(true);
+      return;
+    }
+    if (!inTelegram || !tg || typeof tg.sendData !== "function") {
+      showSentGate(false);
+      return;
+    }
+    const content = trimmedContent();
+    const payload = JSON.stringify(buildPayload(content));
+    if (utf8Size(payload) > 4096) {
+      showGate("default", "留言无法交回 Bot");
+      return;
+    }
+    try {
+      tg.sendData(payload);
+      showSentGate(false);
+    } catch (error) {
+      console.error("sendData failed", error);
+      showGate("default", "留言回传失败");
+    }
+  }
+
+  function beginIgnite() {
+    if (state.submitting) return;
+    const content = trimmedContent();
+    const chars = codePoints(content);
+    if (!chars.length || chars.length > MAX_CHARS) {
+      showToast("请填写 1～50 个字符");
+      return;
+    }
+    const remaining = state.expiresAt - Math.floor(Date.now() / 1000);
+    if (remaining < MIN_SUBMIT_SECONDS) {
+      showToast("授权即将到期，请返回树洞重新获取");
+      return;
+    }
+
+    state.submitting = true;
+    els.noteInput.disabled = true;
+    els.igniteButton.disabled = true;
+    els.igniteButton.classList.add("is-sending");
+    els.igniteText.textContent = "正在点亮萤火";
+
+    startTextIgnition(() => {
+      els.success.hidden = false;
+      requestAnimationFrame(() => els.success.classList.add("is-visible"));
+      state.successAt = performance.now();
+      els.successCountdown.textContent = "10 秒后将把留言交回 Bot";
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Canvas: ambient PAT fireflies + text-to-PAT gathering + branch burst.
+  // ---------------------------------------------------------------------------
+  const canvas = els.canvas;
+  const context = canvas.getContext("2d");
+  let viewportWidth = window.innerWidth;
+  let viewportHeight = window.innerHeight;
+  let canvasDpr = Math.min(2, window.devicePixelRatio || 1);
+  let particleFrame = 0;
+  let lastAmbientEmit = 0;
+  const ambientParticles = [];
+  const gatherParticles = [];
+  const burstParticles = [];
+  let ignitionStart = 0;
+  let ignitionBurstAt = 0;
+  let ignitionBurstPlayed = false;
+  let ignitionDone = null;
+
+  function resizeCanvas() {
+    viewportWidth = window.innerWidth;
+    viewportHeight = window.innerHeight;
+    canvasDpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(viewportWidth * canvasDpr);
+    canvas.height = Math.round(viewportHeight * canvasDpr);
+    canvas.style.width = `${viewportWidth}px`;
+    canvas.style.height = `${viewportHeight}px`;
+    context.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+  }
+
+  function centerOf(element) {
+    const rect = element.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+
+  function branchTargets() {
+    const defaults = [
+      { x: viewportWidth * .2, y: viewportHeight * .35 },
+      { x: viewportWidth * .77, y: viewportHeight * .28 },
+      { x: viewportWidth * .48, y: viewportHeight * .4 },
+      { x: viewportWidth * .86, y: viewportHeight * .68 },
+    ];
+    const nodes = Array.from(document.querySelectorAll(".branch-point"));
+    if (!nodes.length) return defaults;
+    return nodes.map(centerOf);
+  }
+
+  function randomBetween(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function bezier(start, control, end, t) {
+    const u = 1 - t;
+    return {
+      x: u * u * start.x + 2 * u * t * control.x + t * t * end.x,
+      y: u * u * start.y + 2 * u * t * control.y + t * t * end.y,
+    };
+  }
+
+  function makeControl(start, end, bend = 90) {
+    const midX = (start.x + end.x) / 2;
+    const midY = (start.y + end.y) / 2;
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const side = Math.random() < .5 ? -1 : 1;
+    return {
+      x: midX - (dy / length) * bend * side,
+      y: midY + (dx / length) * bend * side,
+    };
+  }
+
+  function emitAmbient(now) {
+    if (!state.profile || els.app.hidden || !els.patCore.offsetParent) return;
+    if (now - lastAmbientEmit < randomBetween(130, 320)) return;
+    lastAmbientEmit = now;
+    const start = centerOf(els.patCore);
+    const targets = branchTargets();
+    const target = targets[Math.floor(Math.random() * targets.length)];
+    const startJitter = {
+      x: start.x + randomBetween(-38, 38),
+      y: start.y + randomBetween(-38, 38),
+    };
+    const end = {
+      x: target.x + randomBetween(-28, 28),
+      y: target.y + randomBetween(-20, 20),
+    };
+    ambientParticles.push({
+      start: startJitter,
+      control: makeControl(startJitter, end, randomBetween(55, 130)),
+      end,
+      born: now,
+      duration: randomBetween(3200, 6800),
+      size: randomBetween(.9, 2.1),
+      alpha: randomBetween(.32, .82),
+    });
+  }
+
+  function drawGlowDot(x, y, radius, alpha, color = "128,220,255") {
+    context.beginPath();
+    context.fillStyle = `rgba(${color},${alpha})`;
+    context.shadowColor = `rgba(93,205,255,${Math.min(1, alpha * 1.25)})`;
+    context.shadowBlur = radius * 7;
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+    context.shadowBlur = 0;
+  }
+
+  function tickParticles(now) {
+    particleFrame = requestAnimationFrame(tickParticles);
+    context.clearRect(0, 0, viewportWidth, viewportHeight);
+    emitAmbient(now);
+
+    for (let index = ambientParticles.length - 1; index >= 0; index -= 1) {
+      const particle = ambientParticles[index];
+      const progress = (now - particle.born) / particle.duration;
+      if (progress >= 1) {
+        ambientParticles.splice(index, 1);
+        continue;
+      }
+      const point = bezier(particle.start, particle.control, particle.end, progress);
+      const shimmer = .68 + .32 * Math.sin(now * .006 + index);
+      const alpha = Math.sin(Math.PI * progress) * particle.alpha * shimmer;
+      drawGlowDot(point.x, point.y, particle.size, alpha);
+      if (progress > .92) {
+        drawGlowDot(particle.end.x, particle.end.y, particle.size * .45, alpha * .48);
+      }
+    }
+
+    if (ignitionStart) {
+      const elapsed = now - ignitionStart;
+      for (const particle of gatherParticles) {
+        const t = Math.max(0, Math.min(1, (elapsed - particle.delay) / particle.duration));
+        if (t <= 0) continue;
+        const point = bezier(particle.start, particle.control, particle.end, t);
+        const alpha = Math.sin(Math.PI * Math.min(1, t * 1.08)) * .86;
+        drawGlowDot(point.x, point.y, particle.size, alpha);
+      }
+      if (!ignitionBurstPlayed && now >= ignitionBurstAt) {
+        ignitionBurstPlayed = true;
+        playBurst(centerOf(els.patCore));
+      }
+      if (ignitionDone && now >= ignitionBurstAt + 1550) {
+        const callback = ignitionDone;
+        ignitionDone = null;
+        ignitionStart = 0;
+        gatherParticles.length = 0;
+        window.setTimeout(callback, 420);
+      }
+    }
+
+    for (let index = burstParticles.length - 1; index >= 0; index -= 1) {
+      const particle = burstParticles[index];
+      particle.x += particle.vx;
+      particle.y += particle.vy;
+      particle.vx *= .992;
+      particle.vy = particle.vy * .992 + particle.gravity;
+      particle.life -= 1;
+      if (particle.life <= 0) {
+        burstParticles.splice(index, 1);
+        continue;
+      }
+      const alpha = (particle.life / particle.maxLife) * particle.alpha;
+      drawGlowDot(particle.x, particle.y, particle.size, alpha, particle.color);
+    }
+  }
+
+  function playBurst(origin) {
+    els.patCore.classList.add("is-lit");
+    els.scene.classList.add("is-lit");
+    window.setTimeout(() => els.patCore.classList.remove("is-lit"), 680);
+    window.setTimeout(() => els.scene.classList.remove("is-lit"), 1900);
+
+    for (let index = 0; index < 128; index += 1) {
+      const angle = (Math.PI * 2 * index) / 128 + randomBetween(-.42, .42);
+      const upward = Math.random() < .64;
+      const speed = randomBetween(1.4, upward ? 6.2 : 4.3);
+      burstParticles.push({
+        x: origin.x + randomBetween(-8, 8),
+        y: origin.y + randomBetween(-8, 8),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - (upward ? randomBetween(.4, 1.8) : .1),
+        gravity: randomBetween(.015, .045),
+        life: Math.floor(randomBetween(48, 112)),
+        maxLife: 112,
+        size: randomBetween(.9, 2.7),
+        alpha: randomBetween(.56, 1),
+        color: index % 4 === 0 ? "205,241,255" : "105,210,255",
+      });
+    }
+    for (let index = 0; index < 16; index += 1) {
+      const angle = randomBetween(Math.PI * 1.08, Math.PI * 1.92);
+      burstParticles.push({
+        x: origin.x,
+        y: origin.y,
+        vx: Math.cos(angle) * randomBetween(.8, 2.1),
+        vy: Math.sin(angle) * randomBetween(1.8, 4.5),
+        gravity: -.004,
+        life: Math.floor(randomBetween(130, 190)),
+        maxLife: 190,
+        size: randomBetween(.6, 1.4),
+        alpha: randomBetween(.32, .7),
+        color: "160,228,255",
+      });
+    }
+  }
+
+  function startTextIgnition(done) {
+    const box = els.noteInput.getBoundingClientRect();
+    const targetCenter = centerOf(els.patCore);
+    const count = 54;
+    gatherParticles.length = 0;
+    for (let index = 0; index < count; index += 1) {
+      const start = {
+        x: box.left + randomBetween(10, Math.max(12, box.width - 10)),
+        y: box.top + randomBetween(8, Math.max(10, box.height - 8)),
+      };
+      const target = {
+        x: targetCenter.x + randomBetween(-26, 26),
+        y: targetCenter.y + randomBetween(-26, 26),
+      };
+      gatherParticles.push({
+        start,
+        control: makeControl(start, target, randomBetween(25, 95)),
+        end: target,
+        delay: randomBetween(0, 220),
+        duration: randomBetween(780, 1250),
+        size: randomBetween(.8, 2.2),
+      });
+    }
+    ignitionStart = performance.now();
+    ignitionBurstAt = ignitionStart + 1480;
+    ignitionBurstPlayed = false;
+    ignitionDone = done;
+  }
+
+  function startParticleField() {
+    resizeCanvas();
+    if (!particleFrame) {
+      particleFrame = requestAnimationFrame(tickParticles);
+    }
+  }
+
+  async function boot() {
+    initializeTelegramViewport();
+    const preview = previewProfile();
+    if (preview) {
+      state.preview = true;
+      state.ticket = null;
+      els.previewRibbon.hidden = false;
+      els.identityPat.hidden = false;
+      showApp(preview);
+      return;
+    }
+
+    const ticket = new URLSearchParams(window.location.search).get("ticket");
+    if (!ticket) {
+      showGate("missing");
+      return;
+    }
+    state.ticket = ticket;
+    const verification = await verifyTicket(ticket);
+    if (!verification.ok) {
+      showGate(verification.reason);
+      return;
+    }
+    showApp(verification.profile);
+  }
+
+  els.noteInput.addEventListener("input", refreshComposer);
+  els.noteInput.addEventListener("paste", () => {
+    window.setTimeout(refreshComposer, 0);
+  });
+  els.igniteButton.addEventListener("click", beginIgnite);
+  els.gateCloseBtn.addEventListener("click", () => {
+    if (tg && typeof tg.close === "function") tg.close();
+  });
+  els.sentCloseBtn.addEventListener("click", () => {
+    if (tg && typeof tg.close === "function") tg.close();
+  });
+  window.addEventListener("resize", resizeCanvas);
+
+  boot().catch((error) => {
+    console.error("树洞 Mini App 启动失败", error);
+    showGate("default");
+  });
+})();
