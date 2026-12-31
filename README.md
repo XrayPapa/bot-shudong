@@ -80,18 +80,9 @@ Bot 仍须再次校验：
 
 ## 预览
 
-当前版本为临时体验模式：`app.js` 中 `TICKET_BYPASS = true`，无需票据即可打开，
-页面会显示“界面预览 · 不发送数据”，并关闭 `sendData`。
-
-Bot 端接入前应把 `TICKET_BYPASS` 改回 `false`，恢复正式票据门禁。
-
-GitHub Pages 或本地静态服务器可打开：
-
-```text
-/?preview=1&pat=1&xpid=1042&name=夜行旅人&lv=3&post=SD-42
-```
-
-预览模式不会调用 `sendData`，也不会向 Bot 发送任何数据。
+正式版本固定使用 `TICKET_BYPASS = false`。没有 Bot 签发的有效票据时，
+页面只显示门禁说明，不能填写或提交留言；`?preview=1` 也不再绕过门禁。
+本地调试如需临时预览，仅可在不发布的开发副本中改回 `true`。
 
 ## 页面状态
 

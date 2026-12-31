@@ -6,9 +6,8 @@
   const MAX_CHARS = 50;
   const SUCCESS_HOLD_MS = 10000;
   const MIN_SUBMIT_SECONDS = 12;
-  // 临时体验模式：Bot 端接入前允许无票据进入，只播放完整前端效果且不调用 sendData。
-  // 正式接入时改回 false，恢复 ECDSA 票据校验。
-  const TICKET_BYPASS = true;
+  // 正式模式：必须持有 Bot 签发的 ECDSA 短期票据才能进入。
+  const TICKET_BYPASS = false;
 
   const tg = window.Telegram && window.Telegram.WebApp
     ? window.Telegram.WebApp
@@ -165,8 +164,8 @@
   }
 
   function previewProfile() {
+    if (!TICKET_BYPASS) return null;
     const query = new URLSearchParams(window.location.search);
-    if (!TICKET_BYPASS && query.get("preview") !== "1") return null;
     const xpid = String(query.get("xpid") || "1042").replace(/\D/g, "").slice(-4).padStart(4, "0");
     const lv = Math.min(3, Math.max(1, Number(query.get("lv") || 3) || 3));
     const postNo = /^SD-\d+$/.test(query.get("post") || "")
