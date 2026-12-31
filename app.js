@@ -545,9 +545,11 @@
     const start = centerOf(els.patCore);
     const targets = branchTargets();
     const target = targets[Math.floor(Math.random() * targets.length)];
+    const startAngle = randomBetween(0, Math.PI * 2);
+    const startDistance = randomBetween(18, 61);
     const startJitter = {
-      x: start.x + randomBetween(-38, 38),
-      y: start.y + randomBetween(-38, 38),
+      x: start.x + Math.cos(startAngle) * startDistance,
+      y: start.y + Math.sin(startAngle) * startDistance,
     };
     const end = {
       x: target.x + randomBetween(-28, 28),
@@ -639,6 +641,16 @@
 
     for (let index = burstParticles.length - 1; index >= 0; index -= 1) {
       const particle = burstParticles[index];
+      if (particle.delay > 0) {
+        particle.delay -= 1;
+        continue;
+      }
+      const spinCos = Math.cos(particle.spin || 0);
+      const spinSin = Math.sin(particle.spin || 0);
+      const rotatedVx = particle.vx * spinCos - particle.vy * spinSin;
+      const rotatedVy = particle.vx * spinSin + particle.vy * spinCos;
+      particle.vx = rotatedVx;
+      particle.vy = rotatedVy;
       particle.x += particle.vx;
       particle.y += particle.vy;
       particle.vx *= .992;
@@ -663,14 +675,17 @@
       const angle = (Math.PI * 2 * index) / 128 + randomBetween(-.42, .42);
       const upward = Math.random() < .64;
       const speed = randomBetween(1.4, upward ? 6.2 : 4.3);
+      const life = Math.floor(randomBetween(48, 112));
       burstParticles.push({
         x: origin.x + randomBetween(-8, 8),
         y: origin.y + randomBetween(-8, 8),
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - (upward ? randomBetween(.4, 1.8) : .1),
         gravity: randomBetween(.015, .045),
-        life: Math.floor(randomBetween(48, 112)),
-        maxLife: 112,
+        spin: randomBetween(-.018, .018),
+        delay: Math.floor(randomBetween(0, 10)),
+        life,
+        maxLife: life,
         size: randomBetween(.9, 2.7),
         alpha: randomBetween(.56, 1),
         color: index % 5 === 0
@@ -682,14 +697,17 @@
     }
     for (let index = 0; index < 16; index += 1) {
       const angle = randomBetween(Math.PI * 1.08, Math.PI * 1.92);
+      const life = Math.floor(randomBetween(130, 190));
       burstParticles.push({
         x: origin.x,
         y: origin.y,
         vx: Math.cos(angle) * randomBetween(.8, 2.1),
         vy: Math.sin(angle) * randomBetween(1.8, 4.5),
         gravity: -.004,
-        life: Math.floor(randomBetween(130, 190)),
-        maxLife: 190,
+        spin: randomBetween(-.008, .008),
+        delay: Math.floor(randomBetween(0, 16)),
+        life,
+        maxLife: life,
         size: randomBetween(.6, 1.4),
         alpha: randomBetween(.32, .7),
         color: "160,228,255",
@@ -705,8 +723,15 @@
     mirror.setAttribute("aria-hidden", "true");
     const entries = [];
     Array.from(content).forEach((character) => {
+      if (character === "\n") {
+        mirror.appendChild(document.createElement("br"));
+        return;
+      }
       const span = document.createElement("span");
-      span.textContent = character;
+      span.textContent = character === " " ? "\u00A0" : character;
+      span.style.setProperty("--fx-x", `${randomBetween(-4.5, 4.5)}px`);
+      span.style.setProperty("--fx-y", `${randomBetween(-8, -2)}px`);
+      span.style.setProperty("--fx-r", `${randomBetween(-9, 9)}deg`);
       mirror.appendChild(span);
       entries.push({ character, span });
     });

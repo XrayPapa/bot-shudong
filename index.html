@@ -43,24 +43,15 @@
   </section>
 
   <main class="app" id="app" hidden>
-    <section class="hub-card" aria-label="树洞留言信息">
-      <header class="hub-top">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">
-            <i></i><b>✦</b>
-          </span>
-          <div>
-            <strong>XrayPapaGame</strong>
-            <small>静谧树洞 · 萤火来信</small>
-          </div>
-        </div>
-        <div class="expiry" id="expiryBox">
-          <small>本次授权</small>
-          <b id="expiryText">30:00</b>
-        </div>
-      </header>
+    <section class="poem-head" aria-label="树洞留言信息">
+      <div class="poem-brand poem-fade poem-delay-1">
+        <strong>XrayPapaGame</strong>
+        <i></i>
+        <span>静谧树洞，萤火来信</span>
+      </div>
 
-      <div class="identity" id="identityBar">
+      <div class="poem-identity poem-fade poem-delay-2" id="identityBar">
+        <span class="poem-greeting">亲爱的旅人</span>
         <div class="identity-main">
           <span id="xpidText">XP-未同步</span>
           <span class="pat-inline" id="identityPat" hidden>
@@ -78,152 +69,195 @@
         </div>
       </div>
 
-      <div class="case-line">
-        <span class="case-tag">正在回复</span>
-        <b id="postNoText">SD-</b>
-        <i></i>
-        <span>树洞发布者正在等待同频的人</span>
+      <div class="poem-path poem-fade poem-delay-3">
+        <span>夜风穿过兰草，微光落入沉默树洞</span>
+        <b>[<i id="postNoText">SD-</i>]</b>
       </div>
 
-      <div class="hub-title">
-        <p>夜风穿过兰草，微光落进沉默的树洞</p>
-        <h1>点亮一簇<span>萤火</span></h1>
+      <div class="poem-title-row poem-fade poem-delay-4">
+        <h1>请你点亮一簇<span>萤火</span></h1>
+        <div class="expiry" id="expiryBox">
+          <small>余时</small>
+          <b id="expiryText">30:00</b>
+        </div>
       </div>
-      <p class="hub-story">
-        树洞漆黑一片，看不见前路。留下一束光，
-        让等待回音的人知道，黑暗里有人正在走近。
-      </p>
+
+      <div class="poem-story poem-fade poem-delay-5">
+        <p>树洞漆黑一片，看不见前路。</p>
+        <p>留下一束光。让等待的人知道，黑暗中有人正在等他回应……</p>
+      </div>
     </section>
 
     <section class="scene" id="scene">
       <div class="pat-stage">
+        <span class="pat-back-glow" aria-hidden="true"></span>
         <span class="pat-aura" aria-hidden="true"></span>
-        <svg class="ring-system" viewBox="0 0 420 420" aria-hidden="true">
+        <svg class="garland-system" viewBox="0 0 420 420" aria-hidden="true">
           <defs>
-            <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#fff"/>
-              <stop offset=".29" stop-color="#d2c8ff"/>
-              <stop offset=".56" stop-color="#7e7be9"/>
-              <stop offset=".8" stop-color="#75d7ff"/>
-              <stop offset="1" stop-color="#f4f1ff"/>
-            </linearGradient>
-            <radialGradient id="ringAura">
-              <stop offset=".55" stop-color="#7661ff" stop-opacity="0"/>
-              <stop offset=".78" stop-color="#7661ff" stop-opacity=".15"/>
-              <stop offset="1" stop-color="#50c7ff" stop-opacity="0"/>
-            </radialGradient>
+            <path id="garlandLeaf" d="M0 0 C-7-9-7-20 0-30 C7-20 7-9 0 0Z"/>
+            <path id="garlandPetal" d="M0 0 C-5-5-5-12 0-17 C5-12 5-5 0 0Z"/>
+            <circle id="garlandBerry" r="2.4"/>
           </defs>
-          <circle cx="210" cy="210" r="202" fill="url(#ringAura)"/>
-          <g class="ring-ticks">
-            <circle cx="210" cy="210" r="181" fill="none" stroke="rgba(214,224,255,.4)" stroke-width="8" stroke-dasharray="1 12" opacity=".5"/>
+          <g class="garland-cw" transform="translate(210 210)">
+            <use href="#garlandLeaf" transform="rotate(0) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(18) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(36) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(54) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(72) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(90) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(108) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(126) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(144) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(162) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(180) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(198) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(216) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(234) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(252) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(270) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(288) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(306) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(324) translate(0 -187)"/>
+            <use href="#garlandLeaf" transform="rotate(342) translate(0 -187)"/>
           </g>
-          <g class="ring-cw">
-            <circle cx="210" cy="210" r="166" fill="none" stroke="url(#ringGradient)" stroke-width="1.5" stroke-dasharray="4 11 35 11" opacity=".8"/>
-            <circle cx="210" cy="48" r="3.2" fill="#fff"/>
-            <circle cx="361" cy="280" r="2.3" fill="#7cdcff"/>
-          </g>
-          <g class="ring-ccw">
-            <circle cx="210" cy="210" r="139" fill="none" stroke="url(#ringGradient)" stroke-width="1" stroke-dasharray="48 16 6 16" opacity=".56"/>
+          <g class="garland-ccw" transform="translate(210 210)">
+            <use href="#garlandPetal" transform="rotate(7) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(37) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(67) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(97) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(127) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(157) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(187) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(217) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(247) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(277) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(307) translate(0 -166)"/>
+            <use href="#garlandPetal" transform="rotate(337) translate(0 -166)"/>
+            <use href="#garlandBerry" transform="translate(0 -160)"/>
+            <use href="#garlandBerry" transform="rotate(90) translate(0 -160)"/>
+            <use href="#garlandBerry" transform="rotate(180) translate(0 -160)"/>
+            <use href="#garlandBerry" transform="rotate(270) translate(0 -160)"/>
           </g>
         </svg>
 
-        <div class="pat-core" id="patCore" aria-label="木纹叶环永恒者徽章">
-          <svg viewBox="0 0 320 320" role="img" aria-label="木纹、叶环与透光五角星徽章">
+        <div class="pat-core" id="patCore" aria-label="木纹草丛与微光五角星徽章">
+          <svg viewBox="0 0 320 320" role="img" aria-label="木纹底盘、绒面草丛与萤火五角星徽章">
             <defs>
-              <radialGradient id="woodBase" cx="34%" cy="25%" r="82%">
-                <stop offset="0" stop-color="#b39a84"/>
-                <stop offset=".24" stop-color="#806a58"/>
-                <stop offset=".53" stop-color="#59463c"/>
-                <stop offset=".78" stop-color="#392f2d"/>
-                <stop offset="1" stop-color="#211d21"/>
+              <radialGradient id="realWood" cx="31%" cy="23%" r="86%">
+                <stop offset="0" stop-color="#c0aa92"/>
+                <stop offset=".18" stop-color="#8f7762"/>
+                <stop offset=".42" stop-color="#6b5447"/>
+                <stop offset=".68" stop-color="#493a35"/>
+                <stop offset=".88" stop-color="#2e292b"/>
+                <stop offset="1" stop-color="#1b1b22"/>
               </radialGradient>
-              <radialGradient id="lightCore" cx="48%" cy="44%" r="64%">
-                <stop offset="0" stop-color="#fff"/>
-                <stop offset=".32" stop-color="#d8eaff"/>
-                <stop offset=".72" stop-color="#7dd8ff"/>
-                <stop offset="1" stop-color="#6c67d8"/>
-              </radialGradient>
-              <linearGradient id="leafDark" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#254b55"/>
-                <stop offset=".5" stop-color="#102d37"/>
-                <stop offset="1" stop-color="#07171f"/>
-              </linearGradient>
-              <linearGradient id="leafLight" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#4b7b7c"/>
-                <stop offset=".55" stop-color="#234e58"/>
-                <stop offset="1" stop-color="#102a34"/>
-              </linearGradient>
               <linearGradient id="woodRim" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#e1d9d2"/>
-                <stop offset=".28" stop-color="#a9927e"/>
-                <stop offset=".54" stop-color="#5c4940"/>
-                <stop offset=".8" stop-color="#aa9587"/>
-                <stop offset="1" stop-color="#3a3031"/>
+                <stop offset="0" stop-color="#e7ddd1"/>
+                <stop offset=".25" stop-color="#a78d74"/>
+                <stop offset=".52" stop-color="#5d4a42"/>
+                <stop offset=".79" stop-color="#bdab9c"/>
+                <stop offset="1" stop-color="#3a3337"/>
               </linearGradient>
+              <radialGradient id="mossBed" cx="44%" cy="38%" r="67%">
+                <stop offset="0" stop-color="#456e62"/>
+                <stop offset=".38" stop-color="#244c46"/>
+                <stop offset=".76" stop-color="#102e31"/>
+                <stop offset="1" stop-color="#071a20"/>
+              </radialGradient>
               <linearGradient id="energyRim" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#b2a8ff" stop-opacity=".26"/>
-                <stop offset=".36" stop-color="#b9acff" stop-opacity=".98"/>
-                <stop offset=".7" stop-color="#6fd3ff" stop-opacity=".88"/>
-                <stop offset="1" stop-color="#8d79ff" stop-opacity=".22"/>
+                <stop offset="0" stop-color="#b0a6ff" stop-opacity=".30"/>
+                <stop offset=".36" stop-color="#b8acff" stop-opacity=".95"/>
+                <stop offset=".7" stop-color="#6bd2ff" stop-opacity=".78"/>
+                <stop offset="1" stop-color="#8c78ff" stop-opacity=".2"/>
               </linearGradient>
-              <pattern id="woodGrain" width="76" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
-                <path d="M0 4 C18 0 44 10 76 4 M0 12 C23 7 51 17 76 11" fill="none" stroke="rgba(255,244,230,.18)" stroke-width="1.2"/>
-                <path d="M0 8 C24 4 49 14 76 7" fill="none" stroke="rgba(35,23,20,.24)" stroke-width="1"/>
+              <pattern id="fineMoss" width="11" height="11" patternUnits="userSpaceOnUse">
+                <path d="M1 10 C2 6 2 4 4 1 M5 10 C5 6 7 4 7 0 M9 10 C8 6 9 4 10 2"
+                      fill="none" stroke="rgba(185,226,202,.17)" stroke-width=".75" stroke-linecap="round"/>
+                <circle cx="3.2" cy="5" r=".6" fill="rgba(198,235,216,.18)"/>
+                <circle cx="8.2" cy="3.4" r=".45" fill="rgba(160,218,255,.16)"/>
               </pattern>
-              <mask id="starWindow" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320">
-                <rect width="320" height="320" fill="#000"/>
-                <circle cx="160" cy="160" r="72" fill="#fff"/>
-                <path d="M160 100 L175 143 L220 144 L184 171 L196.5 215 L160 190 L123.5 215 L136 171 L100 144 L145 143 Z" fill="#000"/>
-              </mask>
-              <filter id="badgeShadow" x="-50%" y="-50%" width="200%" height="200%">
-                <feDropShadow dx="0" dy="13" stdDeviation="12" flood-color="#01020b" flood-opacity=".68"/>
-                <feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#6e62ff" flood-opacity=".34"/>
+              <pattern id="woodLines" width="110" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(-11)">
+                <path d="M0 5 C26 0 56 12 110 5 M0 14 C37 8 72 20 110 13 M0 21 C22 17 74 25 110 20"
+                      fill="none" stroke="rgba(255,239,218,.17)" stroke-width="1.15"/>
+                <path d="M0 10 C29 5 67 17 110 9" fill="none" stroke="rgba(34,23,22,.28)" stroke-width=".9"/>
+              </pattern>
+              <pattern id="starFireflies" width="17" height="17" patternUnits="userSpaceOnUse">
+                <circle cx="3" cy="4" r="1.25" fill="rgba(202,233,218,.74)"/>
+                <circle cx="12" cy="7" r=".95" fill="rgba(146,205,255,.68)"/>
+                <circle cx="7" cy="14" r=".8" fill="rgba(188,232,198,.56)"/>
+                <circle cx="15" cy="15" r=".55" fill="rgba(224,236,198,.46)"/>
+              </pattern>
+              <pattern id="flyingStarDust" width="13" height="13" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="3" r=".7" fill="rgba(185,230,255,.52)"/>
+                <circle cx="10" cy="8" r=".55" fill="rgba(199,234,206,.46)"/>
+              </pattern>
+              <clipPath id="starClip">
+                <path d="M160 99 L175 142 L220 143 L184 170 L196.5 214 L160 189 L123.5 214 L136 170 L100 143 L145 142 Z"/>
+              </clipPath>
+              <filter id="woodTexture" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency=".012 .16" numOctaves="4" seed="17" result="noise"/>
+                <feColorMatrix in="noise" type="saturate" values="0" result="gray"/>
+                <feComponentTransfer in="gray" result="grain">
+                  <feFuncA type="linear" slope=".32"/>
+                </feComponentTransfer>
+                <feBlend in="SourceGraphic" in2="grain" mode="soft-light" result="blended"/>
+                <feComposite in="blended" in2="SourceGraphic" operator="in"/>
               </filter>
-              <filter id="leafShadow" x="-30%" y="-30%" width="160%" height="160%">
-                <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#02070b" flood-opacity=".6"/>
+              <filter id="mossTexture" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency=".21 .27" numOctaves="5" seed="7" result="noise"/>
+                <feColorMatrix in="noise" type="matrix" values="0 0 0 0 .20  0 0 0 0 .38  0 0 0 0 .31  0 0 0 .48 0" result="tint"/>
+                <feBlend in="SourceGraphic" in2="tint" mode="overlay" result="blended"/>
+                <feComposite in="blended" in2="SourceGraphic" operator="in"/>
+              </filter>
+              <filter id="badgeShadow" x="-60%" y="-60%" width="220%" height="220%">
+                <feDropShadow dx="0" dy="15" stdDeviation="13" flood-color="#01020c" flood-opacity=".72"/>
+                <feDropShadow dx="0" dy="0" stdDeviation="18" flood-color="#7763ff" flood-opacity=".54"/>
+                <feDropShadow dx="0" dy="4" stdDeviation="12" flood-color="#51aefc" flood-opacity=".28"/>
               </filter>
             </defs>
 
             <g filter="url(#badgeShadow)">
-              <circle cx="160" cy="160" r="105" fill="rgba(3,4,10,.75)"/>
-              <circle cx="160" cy="160" r="101" fill="url(#woodRim)"/>
-              <circle cx="160" cy="160" r="98" fill="url(#woodBase)"/>
-              <circle cx="160" cy="160" r="98" fill="url(#woodGrain)" opacity=".9"/>
-              <circle cx="160" cy="160" r="97" fill="none" stroke="url(#energyRim)" stroke-width="2" opacity=".7"/>
-              <circle cx="160" cy="160" r="88" fill="none" stroke="rgba(255,246,234,.28)" stroke-width="1.2"/>
-              <circle cx="160" cy="160" r="82" fill="url(#lightCore)" opacity=".92"/>
-              <circle cx="160" cy="160" r="78" fill="url(#leafDark)" mask="url(#starWindow)"/>
-              <g filter="url(#leafShadow)" opacity=".98">
-                <g transform="translate(160 160)">
-                  <g id="leafWreath">
-                    <path d="M0-74 C-15-72-22-60-17-47 C-3-50 7-60 0-74Z" fill="url(#leafLight)"/>
-                    <path d="M7-71 C22-67 27-54 21-42 C8-48 2-58 7-71Z" fill="url(#leafDark)"/>
-                    <path d="M22-64 C37-56 39-43 29-33 C19-41 15-53 22-64Z" fill="url(#leafLight)"/>
-                    <path d="M37-51 C50-40 48-27 36-19 C29-30 28-42 37-51Z" fill="url(#leafDark)"/>
-                    <path d="M49-33 C58-19 52-7 38-2 C35-14 38-26 49-33Z" fill="url(#leafLight)"/>
-                    <path d="M56-12 C61 3 51 14 36 15 C37 2 44-9 56-12Z" fill="url(#leafDark)"/>
-                    <path d="M59 10 C59 26 46 34 32 30 C37 18 46 10 59 10Z" fill="url(#leafLight)"/>
-                    <path d="M55 32 C50 47 35 51 23 43 C32 34 43 29 55 32Z" fill="url(#leafDark)"/>
-                    <path d="M45 51 C35 64 20 63 12 51 C23 46 35 45 45 51Z" fill="url(#leafLight)"/>
-                    <path d="M29 67 C16 75 2 69-2 56 C11 54 22 58 29 67Z" fill="url(#leafDark)"/>
-                    <path d="M8 75 C-7 79-18 69-19 56 C-5 58 5 64 8 75Z" fill="url(#leafLight)"/>
-                    <path d="M-14 76 C-30 74-37 62-31 49 C-21 57-15 66-14 76Z" fill="url(#leafDark)"/>
-                    <path d="M-35 69 C-50 62-53 48-43 39 C-34 48-31 59-35 69Z" fill="url(#leafLight)"/>
-                    <path d="M-52 56 C-65 46-64 32-51 25 C-45 36-45 47-52 56Z" fill="url(#leafDark)"/>
-                    <path d="M-65 37 C-75 24-68 11-54 8 C-51 20-56 31-65 37Z" fill="url(#leafLight)"/>
-                    <path d="M-72 15 C-77 0-66-12-51-11 C-51 2-59 12-72 15Z" fill="url(#leafDark)"/>
-                    <path d="M-73-7 C-73-23-60-32-46-28 C-50-16-60-8-73-7Z" fill="url(#leafLight)"/>
-                    <path d="M-68-29 C-63-44-48-48-36-40 C-45-31-56-26-68-29Z" fill="url(#leafDark)"/>
-                    <path d="M-57-49 C-47-62-32-61-24-49 C-36-44-47-44-57-49Z" fill="url(#leafLight)"/>
-                    <path d="M-41-65 C-28-74-13-68-9-55 C-22-52-33-56-41-65Z" fill="url(#leafDark)"/>
-                    <path d="M-21-75 C-7-79 5-69 5-56 C-8-58-18-65-21-75Z" fill="url(#leafLight)"/>
+              <circle cx="160" cy="160" r="108" fill="rgba(3,4,12,.79)"/>
+              <circle cx="160" cy="160" r="103" fill="url(#woodRim)"/>
+              <circle cx="160" cy="160" r="99" fill="url(#realWood)" filter="url(#woodTexture)"/>
+              <circle cx="160" cy="160" r="98" fill="url(#woodLines)" opacity=".94"/>
+              <ellipse cx="118" cy="129" rx="19" ry="7" fill="none" stroke="rgba(43,27,25,.42)" stroke-width="2" transform="rotate(-24 118 129)"/>
+              <ellipse cx="121" cy="128" rx="9" ry="3.2" fill="rgba(43,27,25,.34)" transform="rotate(-24 121 128)"/>
+              <path d="M73 191 C104 210 127 188 150 204 C174 220 191 214 216 204 C235 197 248 217 253 231"
+                    fill="none" stroke="rgba(255,239,216,.15)" stroke-width="1.8"/>
+              <path d="M69 171 C96 164 117 174 139 168 C169 160 184 169 211 177 C232 184 242 179 250 172"
+                    fill="none" stroke="rgba(42,26,24,.28)" stroke-width="1.5"/>
+              <circle cx="160" cy="160" r="99" fill="none" stroke="url(#energyRim)" stroke-width="2.6" opacity=".8"/>
+
+              <circle cx="160" cy="160" r="78" fill="rgba(5,18,20,.84)"/>
+              <circle cx="160" cy="160" r="75" fill="url(#mossBed)" filter="url(#mossTexture)"/>
+              <circle cx="160" cy="160" r="75" fill="url(#fineMoss)"/>
+              <circle cx="160" cy="160" r="75" fill="none" stroke="rgba(178,230,204,.22)" stroke-width="1.3"/>
+
+              <g class="star-fireflies">
+                <path d="M160 99 L175 142 L220 143 L184 170 L196.5 214 L160 189 L123.5 214 L136 170 L100 143 L145 142 Z"
+                      fill="rgba(10,28,29,.72)" stroke="rgba(207,232,218,.22)" stroke-width="2"/>
+                <g clip-path="url(#starClip)">
+                  <rect x="96" y="96" width="128" height="122" fill="url(#starFireflies)" opacity=".88"/>
+                  <rect x="96" y="96" width="128" height="122" fill="url(#flyingStarDust)" opacity=".68"/>
+                  <g class="star-bright-points">
+                    <circle cx="160" cy="111" r="1.8"/><circle cx="174" cy="146" r="1.5"/>
+                    <circle cx="204" cy="146" r="1.4"/><circle cx="181" cy="168" r="1.7"/>
+                    <circle cx="188" cy="197" r="1.35"/><circle cx="160" cy="181" r="1.8"/>
+                    <circle cx="133" cy="196" r="1.4"/><circle cx="140" cy="169" r="1.6"/>
+                    <circle cx="114" cy="145" r="1.45"/><circle cx="148" cy="143" r="1.3"/>
                   </g>
-                  <circle r="78" fill="none" stroke="rgba(170,230,255,.22)" stroke-width="2"/>
                 </g>
               </g>
-              <path d="M160 100 L175 143 L220 144 L184 171 L196.5 215 L160 190 L123.5 215 L136 171 L100 144 L145 143 Z"
-                    fill="none" stroke="rgba(236,248,255,.86)" stroke-width="2.2" stroke-linejoin="round"/>
-              <circle cx="160" cy="160" r="99" fill="none" stroke="url(#energyRim)" stroke-width="3" stroke-linecap="round" stroke-dasharray="78 544" opacity=".9"/>
+
+              <g class="woodland-leaves" fill="rgba(34,79,70,.62)" stroke="rgba(147,206,178,.16)" stroke-width=".8">
+                <path d="M160 91 C147 87 139 94 137 105 C150 106 159 101 160 91Z"/>
+                <path d="M173 94 C184 88 194 94 196 105 C183 108 175 102 173 94Z"/>
+                <path d="M218 126 C229 121 239 127 241 137 C229 140 220 135 218 126Z"/>
+                <path d="M218 145 C230 147 237 156 234 166 C222 164 216 156 218 145Z"/>
+                <path d="M100 132 C89 128 80 134 78 144 C90 146 98 141 100 132Z"/>
+                <path d="M100 151 C89 154 82 164 86 173 C97 170 102 161 100 151Z"/>
+              </g>
             </g>
           </svg>
         </div>
@@ -254,6 +288,11 @@
             <circle cx="133" cy="66" r="5.5" fill="#eef4ff"/>
             <path d="M133 66 C127 75 130 84 136 85 C143 78 141 71 133 66Z" fill="#efd8ff"/>
           </g>
+          <path d="M7 15 C3 6-1-6 2-16" transform="translate(76 224)" fill="none" stroke="url(#orchidLeaf1)" stroke-width="4" stroke-linecap="round"/>
+          <g class="orchid-bud" transform="translate(116 128) rotate(-16)">
+            <path d="M0 0 C-4-6-3-14 2-16 C7-10 5-4 0 0Z" fill="#b7b0ff"/>
+            <path d="M0 0 C5-5 11-4 10 2 C7 5 3 4 0 0Z" fill="#86cfff"/>
+          </g>
         </svg>
         <svg class="orchid orchid-2" viewBox="0 0 180 240">
           <g fill="none" stroke="url(#orchidLeaf1)" stroke-linecap="round">
@@ -269,6 +308,13 @@
             <path d="M108 43 C99 59 86 62 81 51 C89 44 98 42 108 43Z" fill="#7ed2ff"/>
             <path d="M108 43 C94 44 87 36 93 28 C101 29 107 35 108 43Z" fill="#b4a8ff"/>
             <circle cx="108" cy="43" r="4.5" fill="#f5f4ff"/>
+          </g>
+          <path d="M7 16 C2 4-1-8 4-20" transform="translate(70 222)" fill="none" stroke="url(#orchidLeaf1)" stroke-width="3.5" stroke-linecap="round"/>
+          <g class="orchid-bud" transform="translate(123 82) rotate(18)">
+            <path d="M0 0 C-4-6-2-13 3-15 C7-9 5-3 0 0Z" fill="#bcb4ff"/>
+          </g>
+          <g class="orchid-bud" transform="translate(99 143) rotate(-22) scale(.76)">
+            <path d="M0 0 C-4-6-2-13 3-15 C7-9 5-3 0 0Z" fill="#8ecfff"/>
           </g>
         </svg>
         <svg class="orchid orchid-3" viewBox="0 0 180 240">
@@ -286,6 +332,13 @@
             <path d="M117 61 C103 62 96 54 102 46 C110 47 116 53 117 61Z" fill="#b7abff"/>
             <circle cx="117" cy="61" r="4.5" fill="#f8f6ff"/>
           </g>
+          <path d="M7 16 C0 5-4-8 4-18" transform="translate(105 222) rotate(8 7 16)" fill="none" stroke="url(#orchidLeaf1)" stroke-width="4.5" stroke-linecap="round"/>
+          <g class="orchid-bloom-static orchid-bloom-secondary" transform="translate(92 103) rotate(-18) scale(.56)">
+            <path d="M0 0 C-12-7-20-2-16 8 C-8 11-3 6 0 0Z" fill="#a8b6ff"/>
+            <path d="M0 0 C9-11 18-7 16 2 C10 7 3 5 0 0Z" fill="#80cfff"/>
+            <path d="M0 0 C10 7 9 16 1 18 C-4 12-4 6 0 0Z" fill="#b8abff"/>
+            <circle r="3.5" fill="#f0f5ff"/>
+          </g>
         </svg>
         <svg class="orchid orchid-4" viewBox="0 0 180 240">
           <g fill="none" stroke="url(#orchidLeaf1)" stroke-linecap="round">
@@ -302,6 +355,10 @@
             <path d="M112 59 C98 60 91 52 97 44 C105 45 111 51 112 59Z" fill="#b3a7ff"/>
             <circle cx="112" cy="59" r="4.5" fill="#f7f5ff"/>
           </g>
+          <path d="M7 15 C11 4 9-8 3-19" transform="translate(88 223) rotate(-7 7 15)" fill="none" stroke="url(#orchidLeaf1)" stroke-width="4" stroke-linecap="round"/>
+          <g class="orchid-bud" transform="translate(126 103) rotate(23) scale(.82)">
+            <path d="M0 0 C-4-6-2-13 3-15 C7-9 5-3 0 0Z" fill="#a6c8ff"/>
+          </g>
         </svg>
         <svg class="orchid orchid-5" viewBox="0 0 180 240">
           <g fill="none" stroke="url(#orchidLeaf1)" stroke-linecap="round">
@@ -317,6 +374,33 @@
             <path d="M109 47 C100 63 87 66 82 55 C90 48 100 46 109 47Z" fill="#7ed3ff"/>
             <path d="M109 47 C95 48 88 40 94 32 C102 33 108 39 109 47Z" fill="#b9adff"/>
             <circle cx="109" cy="47" r="4.5" fill="#f8f6ff"/>
+          </g>
+          <path d="M7 16 C13 5 11-8 3-20" transform="translate(83 222) rotate(-9 7 16)" fill="none" stroke="url(#orchidLeaf1)" stroke-width="4.2" stroke-linecap="round"/>
+          <g class="orchid-bloom-static orchid-bloom-secondary" transform="translate(136 91) rotate(17) scale(.48)">
+            <path d="M0 0 C-11-6-18 0-14 8 C-7 10-2 5 0 0Z" fill="#c5bcff"/>
+            <path d="M0 0 C9-9 17-5 15 3 C9 8 3 5 0 0Z" fill="#87d1ff"/>
+            <path d="M0 0 C8 7 7 15 0 17 C-4 11-4 5 0 0Z" fill="#9a8fff"/>
+            <circle r="3.2" fill="#f3f5ff"/>
+          </g>
+        </svg>
+        <svg class="plant-sprig sprig-a" viewBox="0 0 80 120">
+          <g fill="none" stroke-linecap="round">
+            <path d="M39 118 C31 89 24 62 13 39" stroke="#315b7c" stroke-width="2"/>
+            <path d="M40 118 C40 87 44 60 52 31" stroke="#3f6c86" stroke-width="1.8"/>
+            <path d="M40 118 C50 92 60 72 70 54" stroke="#2b526f" stroke-width="1.6"/>
+            <path d="M13 39 C4 34 2 27 6 22 C13 26 16 32 13 39Z" fill="rgba(118,139,255,.48)" stroke="rgba(193,201,255,.34)" stroke-width=".7"/>
+            <path d="M52 31 C45 25 45 17 51 13 C57 19 57 26 52 31Z" fill="rgba(112,185,255,.48)" stroke="rgba(185,222,255,.34)" stroke-width=".7"/>
+            <path d="M70 54 C65 47 67 40 73 38 C77 45 75 51 70 54Z" fill="rgba(144,133,255,.46)" stroke="rgba(214,207,255,.3)" stroke-width=".7"/>
+          </g>
+        </svg>
+        <svg class="plant-sprig sprig-b" viewBox="0 0 80 120">
+          <g fill="none" stroke-linecap="round">
+            <path d="M40 118 C28 92 22 69 18 47" stroke="#315a7c" stroke-width="2"/>
+            <path d="M41 118 C44 87 43 58 39 27" stroke="#3e6d87" stroke-width="1.8"/>
+            <path d="M42 118 C55 90 64 71 68 49" stroke="#2c536f" stroke-width="1.6"/>
+            <path d="M18 47 C10 42 8 34 13 30 C19 35 21 41 18 47Z" fill="rgba(117,156,255,.42)" stroke="rgba(193,214,255,.3)" stroke-width=".7"/>
+            <path d="M39 27 C32 21 32 13 38 9 C44 15 45 22 39 27Z" fill="rgba(123,137,255,.48)" stroke="rgba(203,202,255,.34)" stroke-width=".7"/>
+            <path d="M68 49 C64 42 67 35 73 34 C76 40 74 46 68 49Z" fill="rgba(102,192,255,.45)" stroke="rgba(173,226,255,.32)" stroke-width=".7"/>
           </g>
         </svg>
         <span class="firefly-seed seed-1"></span>

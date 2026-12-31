@@ -455,6 +455,17 @@ button { -webkit-tap-highlight-color: transparent; }
   animation: bloomPulse 4.8s ease-in-out infinite;
   filter: drop-shadow(0 0 5px rgba(143, 135, 255, .54));
 }
+.orchid-bloom-static,
+.orchid-bud {
+  filter: drop-shadow(0 0 4px rgba(143, 135, 255, .42));
+  animation: bloomOpacity 5.4s ease-in-out infinite;
+}
+.orchid-bloom-static { animation-delay: -2.1s; }
+.orchid-bud {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-delay: -3.3s;
+}
 .orchid-1 {
   left: 1%;
   width: 105px;
@@ -1071,6 +1082,10 @@ button { -webkit-tap-highlight-color: transparent; }
   0%, 100% { opacity: .72; transform: scale(.96); }
   50% { opacity: 1; transform: scale(1.06); }
 }
+@keyframes bloomOpacity {
+  0%, 100% { opacity: .62; }
+  50% { opacity: .94; }
+}
 @keyframes seedFloat {
   0%, 100% { opacity: .22; transform: translate3d(0, 0, 0) scale(.75); }
   50% { opacity: .95; transform: translate3d(8px, -18px, 0) scale(1.15); }
@@ -1116,4 +1131,331 @@ button { -webkit-tap-highlight-color: transparent; }
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* ── 诗句式顶部与自然徽章精修 ───────────────────── */
+.poem-head {
+  position: relative;
+  z-index: 12;
+  padding: 7px 3px 5px;
+}
+.poem-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(181, 191, 225, .62);
+  font-size: 9px;
+  letter-spacing: .11em;
+}
+.poem-brand strong {
+  color: rgba(239, 236, 255, .66);
+  font: 700 10px/1 "Avenir Next", "SF Pro Display", sans-serif;
+  letter-spacing: .08em;
+}
+.poem-brand i {
+  width: 25px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(179, 168, 255, .62), transparent);
+}
+.poem-brand span { color: rgba(170, 181, 216, .56); }
+.poem-identity {
+  min-height: 0;
+  margin-top: 12px;
+  padding: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 7px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.poem-greeting {
+  color: rgba(173, 185, 219, .58);
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 10px;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.poem-identity .identity-main { gap: 4px; }
+.poem-identity .identity-main > span:first-child {
+  color: rgba(205, 197, 255, .78);
+  font-size: 10px;
+}
+.poem-identity .identity-main strong {
+  color: rgba(241, 238, 255, .78);
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 11px;
+}
+.poem-identity .identity-main i { color: rgba(119, 132, 171, .64); }
+.poem-identity .identity-side { margin-left: auto; }
+.poem-identity .identity-side span {
+  color: rgba(205, 197, 255, .76);
+  border-color: rgba(198, 188, 255, .17);
+  background: rgba(73, 63, 144, .10);
+}
+.poem-identity .identity-side b { color: rgba(156, 169, 204, .56); }
+.poem-path {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: rgba(157, 171, 207, .58);
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 10px;
+  letter-spacing: .045em;
+}
+.poem-path b {
+  color: rgba(203, 196, 255, .66);
+  font: 700 9px/1 ui-monospace, monospace;
+  letter-spacing: .04em;
+}
+.poem-path i { font-style: normal; }
+.poem-title-row {
+  margin-top: 6px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.poem-title-row h1 {
+  margin: 0;
+  color: rgba(243, 241, 255, .94);
+  font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+  font-size: 30px;
+  font-weight: 570;
+  line-height: 1.08;
+  letter-spacing: .065em;
+  text-shadow: 0 3px 20px rgba(75, 61, 198, .34), 0 1px rgba(255, 255, 255, .12);
+}
+.poem-title-row h1 span {
+  margin-left: 7px;
+  background: linear-gradient(108deg, #fff 8%, #ece7ff 31%, #b5a2ff 60%, #7dd1ff 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(76, 63, 198, .34));
+}
+.poem-title-row .expiry {
+  min-width: 0;
+  padding: 0 1px;
+  text-align: right;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.poem-title-row .expiry small {
+  display: inline;
+  color: rgba(112, 126, 161, .66);
+  font-size: 7px;
+  letter-spacing: .1em;
+}
+.poem-title-row .expiry b {
+  display: inline;
+  margin-left: 4px;
+  color: rgba(180, 172, 231, .68);
+  font-size: 9px;
+  text-shadow: 0 0 8px rgba(116, 96, 222, .3);
+}
+.poem-story {
+  margin-top: 6px;
+  color: rgba(152, 165, 202, .64);
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 9px;
+  line-height: 1.68;
+  letter-spacing: .035em;
+}
+.poem-story p { margin: 0; }
+.poem-story p + p {
+  color: rgba(192, 187, 230, .76);
+}
+.poem-fade {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(5px);
+  animation: poemReveal .9s cubic-bezier(.18, .74, .22, 1) forwards,
+             poemTwinkle 6.5s ease-in-out infinite;
+}
+.poem-delay-1 { animation-delay: .08s, .8s; }
+.poem-delay-2 { animation-delay: .18s, 1.4s; }
+.poem-delay-3 { animation-delay: .28s, 2.1s; }
+.poem-delay-4 { animation-delay: .38s, 2.9s; }
+.poem-delay-5 { animation-delay: .48s, 3.5s; }
+
+.pat-back-glow {
+  position: absolute;
+  z-index: -1;
+  inset: -69px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(116, 103, 255, .29), rgba(73, 142, 255, .15) 37%, transparent 70%);
+  filter: blur(8px);
+  animation: backGlow 5.8s ease-in-out infinite;
+}
+.pat-back-glow::before {
+  position: absolute;
+  inset: 9px;
+  content: "";
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, transparent, rgba(127, 113, 255, .24), transparent 26%, rgba(80, 171, 255, .18), transparent 54%, rgba(112, 94, 237, .22), transparent 82%);
+  filter: blur(9px);
+  animation: ringCW 18s linear infinite;
+}
+.garland-system {
+  position: absolute;
+  z-index: 1;
+  inset: -46px;
+  width: calc(100% + 92px);
+  height: calc(100% + 92px);
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 7px rgba(112, 109, 234, .32));
+}
+#garlandLeaf {
+  fill: rgba(44, 99, 99, .7);
+  stroke: rgba(141, 199, 203, .32);
+  stroke-width: .8;
+}
+#garlandPetal {
+  fill: rgba(172, 174, 255, .48);
+  stroke: rgba(224, 226, 255, .24);
+  stroke-width: .6;
+}
+#garlandBerry {
+  fill: rgba(185, 226, 255, .66);
+  filter: drop-shadow(0 0 4px rgba(111, 177, 255, .78));
+}
+.garland-cw {
+  transform-box: view-box;
+  transform-origin: 210px 210px;
+  animation: garlandCW 44s linear infinite;
+}
+.garland-ccw {
+  transform-box: view-box;
+  transform-origin: 210px 210px;
+  animation: garlandCCW 37s linear infinite;
+}
+.pat-core {
+  filter:
+    drop-shadow(0 18px 26px rgba(0, 0, 9, .68))
+    drop-shadow(0 6px 17px rgba(109, 88, 255, .30))
+    drop-shadow(0 0 27px rgba(79, 150, 255, .17));
+}
+.pat-core.is-lit {
+  animation: badgeIgnite .95s cubic-bezier(.2, .78, .2, 1) both;
+  filter:
+    drop-shadow(0 0 13px rgba(224, 235, 255, .76))
+    drop-shadow(0 0 32px rgba(92, 143, 255, .7))
+    drop-shadow(0 8px 28px rgba(119, 95, 255, .56));
+}
+.star-fireflies {
+  animation: starFireflyBreath 3.8s ease-in-out infinite;
+}
+.star-bright-points {
+  fill: #c8e6d6;
+  filter: drop-shadow(0 0 2px rgba(180, 232, 205, .8));
+  animation: starPoints 4.6s ease-in-out infinite;
+}
+.woodland-leaves {
+  filter: drop-shadow(0 1px 1px rgba(2, 7, 10, .56));
+}
+.scene.is-lit .pat-back-glow {
+  filter: blur(9px) brightness(1.7);
+  transform: scale(1.16);
+}
+.scene.is-lit .garland-system {
+  filter: drop-shadow(0 0 11px rgba(158, 148, 255, .7));
+}
+
+.orchid {
+  --sway: 2.4;
+  --drift: 2;
+  animation-name: orchidSwayUnique;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.orchid-1 { --sway: 2.7; --drift: 2.5; animation-duration: 5.9s; animation-delay: -1.2s; }
+.orchid-2 { --sway: 1.6; --drift: 1.5; animation-duration: 7.2s; animation-delay: -3.7s; animation-direction: alternate-reverse; }
+.orchid-3 { --sway: 3.4; --drift: 3; animation-duration: 6.4s; animation-delay: -2.3s; }
+.orchid-4 { --sway: 2.0; --drift: 2.2; animation-duration: 7.8s; animation-delay: -4.9s; animation-direction: alternate-reverse; }
+.orchid-5 { --sway: 2.9; --drift: 2.8; animation-duration: 5.5s; animation-delay: -3.1s; }
+.plant-sprig {
+  position: absolute;
+  z-index: 3;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation: orchidSwayUnique 6.6s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 4px rgba(99, 126, 235, .20));
+}
+.sprig-a { left: 11%; bottom: 7%; width: 42px; height: 67px; --sway: 4.1; --drift: 3.5; animation-delay: -2.4s; }
+.sprig-b { right: 12%; bottom: 4%; width: 47px; height: 72px; --sway: 3.3; --drift: 2.7; animation-delay: -4.1s; animation-direction: alternate-reverse; }
+
+.text-mirror span {
+  display: inline-block;
+  vertical-align: baseline;
+  opacity: 1;
+  transform: translate(0, 0) rotate(0) scale(1);
+  transition: opacity .44s ease, filter .58s ease, transform .58s cubic-bezier(.2, .7, .24, 1), text-shadow .58s ease;
+}
+.text-mirror span.is-out {
+  opacity: 0;
+  filter: blur(3.4px);
+  transform:
+    translate(var(--fx-x, 0px), var(--fx-y, -3px))
+    rotate(var(--fx-r, 0deg))
+    scale(1.14);
+  text-shadow: 0 0 20px rgba(178, 163, 255, 1), 0 0 36px rgba(88, 183, 255, .86);
+}
+
+@keyframes garlandCW {
+  from { transform: translate(210px, 210px) rotate(0deg); }
+  to { transform: translate(210px, 210px) rotate(360deg); }
+}
+@keyframes garlandCCW {
+  from { transform: translate(210px, 210px) rotate(0deg); }
+  to { transform: translate(210px, 210px) rotate(-360deg); }
+}
+@keyframes backGlow {
+  0%, 100% { opacity: .58; transform: scale(.95); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes starFireflyBreath {
+  0%, 100% { opacity: .56; }
+  50% { opacity: .92; }
+}
+@keyframes starPoints {
+  0%, 100% { opacity: .52; }
+  42% { opacity: .92; }
+  58% { opacity: .7; }
+}
+@keyframes badgeIgnite {
+  0% { transform: scale(.94); }
+  44% { transform: scale(1.13); }
+  72% { transform: scale(1.04); }
+  100% { transform: scale(1.06); }
+}
+@keyframes orchidSwayUnique {
+  from {
+    transform:
+      rotate(calc(var(--sway) * -1deg))
+      translateX(calc(var(--drift) * -1px));
+  }
+  to {
+    transform:
+      rotate(calc(var(--sway) * 1deg))
+      translateX(calc(var(--drift) * 1px));
+  }
+}
+@keyframes poemReveal {
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+@keyframes poemTwinkle {
+  0%, 100% { opacity: .68; }
+  45% { opacity: 1; }
+  68% { opacity: .84; }
 }
