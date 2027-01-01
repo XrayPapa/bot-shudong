@@ -42,6 +42,7 @@
     igniteText: $("igniteButtonText"),
     success: $("successScreen"),
     successCountdown: $("successCountdown"),
+    sendFireflyBtn: $("sendFireflyBtn"),
     sentGate: $("sentGate"),
     sentCloseBtn: $("sentCloseBtn"),
     toast: $("toast"),
@@ -446,7 +447,7 @@
       const now = Math.floor(Date.now() / 1000);
       const remaining = state.expiresAt - now;
       if (state.successAt) {
-        els.successCountdown.textContent = "正在把留言交回 Bot，请稍候……";
+        els.successCountdown.textContent = "萤火已经准备好，点击按钮交回 Bot";
         return;
       }
       els.expiryText.textContent = formatRemaining(remaining);
@@ -486,15 +487,15 @@
       els.sentGate.querySelectorAll("p")[0].textContent =
         "当前是界面预览模式，没有向 Bot 发送任何数据。";
       els.sentGate.querySelector(".sent-note").textContent =
-        "正式版本会在动画结束后自动交回 Bot，请勿在完成前关闭窗口。";
+        "正式版本会在动画结束后等待你点击「把萤火交回 Bot」。";
     }
   }
 
   function finishSending() {
     if (state.sent) return;
-    state.sent = true;
-    window.clearInterval(state.countdownTimer);
     if (state.preview) {
+      state.sent = true;
+      window.clearInterval(state.countdownTimer);
       showSentGate(true);
       return;
     }
@@ -508,12 +509,20 @@
       showGate("default", "留言无法交回 Bot");
       return;
     }
+    state.sent = true;
+    window.clearInterval(state.countdownTimer);
+    els.sendFireflyBtn.disabled = true;
     try {
+      tg.disableClosingConfirmation?.();
       tg.sendData(payload);
       showSentGate(false);
     } catch (error) {
       console.error("sendData failed", error);
-      showGate("default", "留言回传失败");
+      state.sent = false;
+      els.sendFireflyBtn.disabled = false;
+      els.successCountdown.textContent = "交回失败，请再点击一次";
+      tg.enableClosingConfirmation?.();
+      showToast("留言交回失败，请重试");
     }
   }
 
@@ -536,6 +545,11 @@
     els.igniteButton.disabled = true;
     els.igniteButton.classList.add("is-sending");
     els.igniteText.textContent = "正在点亮萤火";
+    try {
+      tg?.enableClosingConfirmation?.();
+    } catch (_) {
+      // Older clients may not support closing confirmation.
+    }
 
     // 先收起系统键盘并回到整页视图；随后两帧再测量文字与徽章位置。
     els.noteInput.blur();
@@ -551,8 +565,8 @@
           els.success.hidden = false;
           requestAnimationFrame(() => els.success.classList.add("is-visible"));
           state.successAt = performance.now();
-          els.successCountdown.textContent = "正在把留言交回 Bot……";
-          finishSending();
+          els.sendFireflyBtn.disabled = false;
+          els.successCountdown.textContent = "萤火已经准备好，点击按钮交回 Bot";
         });
       });
     });
@@ -1020,6 +1034,7 @@
     }
   });
   els.igniteButton.addEventListener("click", beginIgnite);
+  els.sendFireflyBtn.addEventListener("click", finishSending);
   els.gateCloseBtn.addEventListener("click", () => {
     if (tg && typeof tg.close === "function") tg.close();
   });

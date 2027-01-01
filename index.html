@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20270105-webview">
+  <link rel="stylesheet" href="styles.css?v=20270105-ritual">
 </head>
 <body class="is-loading">
   <div class="ambient" aria-hidden="true">
@@ -499,7 +499,13 @@
       </div>
       <p class="success-copy">请耐心等待。真正同频的人，终会循光而来……</p>
       <span class="success-rule"></span>
-      <small id="successCountdown">正在把留言交回 Bot，请稍候……</small>
+      <button class="success-send-button" id="sendFireflyBtn" type="button" disabled>
+        <span aria-hidden="true">✦</span>
+        <b>把萤火交回 Bot</b>
+        <i aria-hidden="true">→</i>
+      </button>
+      <small id="successCountdown">萤火已经准备好，点击按钮交回 Bot</small>
+      <p class="success-send-hint">点击后窗口会自动关闭，这是正常现象。</p>
     </section>
   </main>
 
@@ -515,6 +521,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="preview-ribbon" id="previewRibbon" hidden>界面预览 · 不发送数据</div>
 
-  <script src="app.js?v=20270105-webview"></script>
+  <script src="app.js?v=20270105-ritual"></script>
 </body>
 </html>
