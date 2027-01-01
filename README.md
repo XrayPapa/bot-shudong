@@ -1,6 +1,6 @@
 # 树洞 · 萤火留言 Mini App
 
-静态 Telegram Mini App，用于接收树洞发布者收集的实名萤火留言。
+静态 Telegram Mini App，用于接收树洞发布者收集的账号身份可见萤火留言。
 
 ## 部署
 

@@ -11,7 +11,8 @@
   const tg = window.Telegram && window.Telegram.WebApp
     ? window.Telegram.WebApp
     : null;
-  const inTelegram = Boolean(tg && tg.initData);
+  // WebView 中 initData 可能因客户端版本为空；platform 是 Telegram 环境最稳定的标志。
+  const inTelegram = Boolean(tg && tg.platform && tg.platform !== "unknown");
 
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -63,13 +64,26 @@
   function readTelegramUser() {
     const direct = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (direct) return direct;
-    if (!tg || !tg.initData) return null;
+
+    const sources = [];
+    if (tg && tg.initData) sources.push(tg.initData);
     try {
-      const raw = new URLSearchParams(tg.initData).get("user");
-      return raw ? JSON.parse(raw) : null;
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      const hashData = hash.get("tgWebAppData");
+      if (hashData) sources.push(decodeURIComponent(hashData));
     } catch (_) {
-      return null;
+      // Some Telegram clients do not expose URL hash data.
     }
+
+    for (const source of sources) {
+      try {
+        const raw = new URLSearchParams(source).get("user");
+        if (raw) return JSON.parse(raw);
+      } catch (_) {
+        // Continue to the signed-ticket fallback.
+      }
+    }
+    return null;
   }
 
   function base64ToBytes(value) {
@@ -143,9 +157,6 @@
       if (telegramUser && Number(payload.uid) !== Number(telegramUser.id)) {
         return { ok: false, reason: "wrong_user" };
       }
-      if (!telegramUser && inTelegram) {
-        return { ok: false, reason: "telegram_user_missing" };
-      }
       return {
         ok: true,
         profile: {
@@ -186,13 +197,14 @@
   }
 
   function initializeTelegramViewport() {
-    if (!tg) return;
+    if (!inTelegram || !tg) return;
     try {
       tg.ready();
       tg.expand();
       tg.setHeaderColor?.("#02050a");
       tg.setBackgroundColor?.("#02050a");
       tg.setBottomBarColor?.("#010307");
+      tg.disableVerticalSwipes?.();
     } catch (_) {
       // Continue with browser viewport fallback.
     }
@@ -200,10 +212,19 @@
     const sync = () => {
       const safe = tg.safeAreaInset || {};
       const content = tg.contentSafeAreaInset || {};
+      const platform = String(tg.platform || "");
+      const mobile = ["android", "ios", "ipados"].includes(platform);
+      const fallbackTop = tg.isFullscreen && mobile
+        ? (platform === "android" ? 32 : 48)
+        : 0;
       const set = (name, value) => {
         document.documentElement.style.setProperty(name, `${Math.max(0, Number(value) || 0)}px`);
       };
-      set("--safe-top", Math.max(Number(safe.top) || 0, Number(content.top) || 0));
+      set("--safe-top", Math.max(
+        Number(safe.top) || 0,
+        Number(content.top) || 0,
+        fallbackTop
+      ));
       set("--safe-right", Math.max(Number(safe.right) || 0, Number(content.right) || 0));
       set("--safe-bottom", Math.max(Number(safe.bottom) || 0, Number(content.bottom) || 0));
       set("--safe-left", Math.max(Number(safe.left) || 0, Number(content.left) || 0));
@@ -212,15 +233,65 @@
         Number(window.visualViewport?.height) || Number(window.innerHeight) || 0
       );
       document.documentElement.style.setProperty("--app-height", `${height}px`);
+      document.body.classList.toggle("is-fullscreen", Boolean(tg.isFullscreen));
       resizeCanvas();
     };
+
+    let fullscreenPending = false;
+    const requestImmersiveMode = () => {
+      if (!inTelegram || !tg || tg.isFullscreen || fullscreenPending) return;
+      try {
+        const supported =
+          typeof tg.requestFullscreen === "function"
+          && (!tg.isVersionAtLeast || tg.isVersionAtLeast("8.0"));
+        if (!supported) {
+          tg.expand();
+          return;
+        }
+        fullscreenPending = true;
+        const result = tg.requestFullscreen();
+        if (result && typeof result.then === "function") {
+          result
+            .then(() => {
+              fullscreenPending = false;
+              sync();
+              window.setTimeout(sync, 120);
+            })
+            .catch(() => {
+              fullscreenPending = false;
+              tg.expand();
+              sync();
+            });
+        } else {
+          fullscreenPending = false;
+          sync();
+          window.setTimeout(sync, 120);
+        }
+      } catch (_) {
+        fullscreenPending = false;
+        tg.expand();
+        sync();
+      }
+    };
+
     sync();
+    requestImmersiveMode();
+    document.addEventListener("pointerdown", requestImmersiveMode, {
+      capture: true,
+      passive: true,
+    });
     window.addEventListener("resize", sync);
     window.addEventListener("orientationchange", sync);
     window.visualViewport?.addEventListener("resize", sync);
     tg.onEvent?.("viewportChanged", sync);
     tg.onEvent?.("safeAreaChanged", sync);
     tg.onEvent?.("contentSafeAreaChanged", sync);
+    tg.onEvent?.("fullscreenChanged", sync);
+    tg.onEvent?.("fullscreenFailed", () => {
+      fullscreenPending = false;
+      tg.expand();
+      sync();
+    });
   }
 
   const gateCopy = {
